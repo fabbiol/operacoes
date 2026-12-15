@@ -5,6 +5,7 @@
 - Em **Manutenção**, o botão **Relatório do horímetro** mostra qualquer dia, semana (segunda a domingo) ou mês: as horas de cada máquina, as horas de cada pessoa e todos os turnos, com o horímetro de entrada e de saída, o horário e como a máquina ficou.
 - Vale para tudo o que já foi gravado: os turnos antigos também aparecem.
 - Na aba **Período**, escolha **De** e **Até** (por exemplo, de 15/01/2022 a 15/05/2022), até 1 ano por vez.
+- Em **Equipamentos**, marque só as máquinas que quer ver: uma pá, a escavadeira, alguns caminhões... Sem nenhuma marcada, aparecem todas.
 
 ### Ao publicar esta versão
 1. Pode publicar com o turno rodando. O banco não muda.
