@@ -8,7 +8,8 @@ $titulo = match ($r['periodo']) {
     'periodo' => 'De ' . $br($r['inicio']) . ' a ' . $br($r['fim']),
     default => 'Dia ' . $br($r['inicio']),
 };
-$link = static fn (string $periodo, string $dia): string => url('manutencao/horimetro?periodo=' . $periodo . '&dia=' . rawurlencode($dia));
+$escolhidos = $r['escolhidos'] ?? [];
+$link = static fn (string $periodo, string $dia): string => url('manutencao/horimetro?' . http_build_query(['periodo' => $periodo, 'dia' => $dia, 'maq' => $escolhidos]));
 $horas = static fn (float $valor): string => Horimetro::texto($valor);
 ?>
 <section class="cabeca">
@@ -26,24 +27,36 @@ $horas = static fn (float $valor): string => Horimetro::texto($valor);
     <a class="<?= $r['periodo'] === 'periodo' ? 'ativo' : '' ?>" href="<?= e($link('periodo', $r['inicio']) . '&ate=' . rawurlencode($r['fim'])) ?>">Período</a>
 </nav>
 
+<form class="busca" method="get" action="<?= e(url('manutencao/horimetro')) ?>">
 <?php if ($r['periodo'] === 'periodo'): ?>
-    <form class="busca" method="get" action="<?= e(url('manutencao/horimetro')) ?>">
         <input type="hidden" name="periodo" value="periodo">
         <label class="campo"><span>De</span><input type="date" name="dia" value="<?= e($r['inicio']) ?>" required></label>
         <label class="campo"><span>Até</span><input type="date" name="ate" value="<?= e($r['fim']) ?>" required></label>
         <button type="submit" class="btn secundario">Ver</button>
-    </form>
-    <?php if ($r['cortado']): ?>
-        <p class="aviso atencao">O período vai até 1 ano por vez: mostrando de <?= e($br($r['inicio'])) ?> a <?= e($br($r['fim'])) ?>.</p>
-    <?php endif; ?>
 <?php else: ?>
-    <form class="busca" method="get" action="<?= e(url('manutencao/horimetro')) ?>">
         <input type="hidden" name="periodo" value="<?= e($r['periodo']) ?>">
         <a class="btn secundario" href="<?= e($link($r['periodo'], $r['anterior'])) ?>" aria-label="Anterior">‹</a>
         <input type="date" name="dia" value="<?= e($r['dia']) ?>" aria-label="Dia">
         <button type="submit" class="btn secundario">Ver</button>
         <a class="btn secundario" href="<?= e($link($r['periodo'], $r['seguinte'])) ?>" aria-label="Seguinte">›</a>
-    </form>
+<?php endif; ?>
+    <?php if (!empty($r['equipamentos'])): ?>
+        <details class="equipamentos" <?= $escolhidos !== [] ? 'open' : '' ?>>
+            <summary>Equipamentos: <?= $escolhidos === [] ? 'todos' : count($escolhidos) . ' escolhido' . (count($escolhidos) > 1 ? 's' : '') ?></summary>
+            <?php foreach ($r['equipamentos'] as $tipo => $lista): ?>
+                <fieldset>
+                    <legend><?= e($tipo) ?></legend>
+                    <?php foreach ($lista as $chave => $nome): ?>
+                        <label class="check"><input type="checkbox" name="maq[]" value="<?= e($chave) ?>" <?= in_array($chave, $escolhidos, true) ? 'checked' : '' ?>><span><?= e($nome) ?></span></label>
+                    <?php endforeach; ?>
+                </fieldset>
+            <?php endforeach; ?>
+            <p class="nota">Sem nenhum marcado, o relatório mostra todos. Marque e toque em <strong>Ver</strong>.</p>
+        </details>
+    <?php endif; ?>
+</form>
+<?php if ($r['periodo'] === 'periodo' && $r['cortado']): ?>
+    <p class="aviso atencao">O período vai até 1 ano por vez: mostrando de <?= e($br($r['inicio'])) ?> a <?= e($br($r['fim'])) ?>.</p>
 <?php endif; ?>
 
 <h2><?= e($titulo) ?></h2>

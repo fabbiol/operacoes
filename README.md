@@ -265,7 +265,7 @@ Essas viagens continuam contando na produção e no número de viagens.
 
 ## Problemas das máquinas
 
-**Relatório do horímetro** (administrativo): em **Manutenção**, toque em **Relatório do horímetro**. Escolha **Dia**, **Semana** (segunda a domingo) ou **Mês**, e o dia no calendário (ou ande com ‹ ›). Em **Período**, escolha **De** e **Até** (por exemplo, de 15/01/2022 a 15/05/2022), até 1 ano por vez. Aparecem as horas trabalhadas de cada máquina e de cada pessoa e todos os turnos: máquina, quem, horímetro de entrada e de saída, horas, início, fim e como a máquina ficou. O turno conta no dia em que começou (o da noite fica no dia em que entrou).
+**Relatório do horímetro** (administrativo): em **Manutenção**, toque em **Relatório do horímetro**. Escolha **Dia**, **Semana** (segunda a domingo) ou **Mês**, e o dia no calendário (ou ande com ‹ ›). Em **Período**, escolha **De** e **Até** (por exemplo, de 15/01/2022 a 15/05/2022), até 1 ano por vez. Em **Equipamentos**, marque só as máquinas que quer ver (sem nenhuma marcada, aparecem todas) e toque em **Ver**; a escolha continua ao trocar de aba. Aparecem as horas trabalhadas de cada máquina e de cada pessoa e todos os turnos: máquina, quem, horímetro de entrada e de saída, horas, início, fim e como a máquina ficou. O turno conta no dia em que começou (o da noite fica no dia em que entrou).
 
 Ao soltar qualquer máquina (pá carregadeira, escavadeira ou caminhão), pelo **Soltar** ou pelo **Sair**, o operador informa o horímetro e responde **Como ficou a máquina?**:
 

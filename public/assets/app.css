@@ -431,6 +431,10 @@ pre.nota { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit;
 
 .check { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .check input { width: 22px; height: 22px; }
+.equipamentos { flex-basis: 100%; }
+.equipamentos summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.equipamentos fieldset { display: flex; flex-wrap: wrap; gap: 8px 20px; border: 0; padding: 0; margin: 8px 0; }
+.equipamentos legend { font-weight: 700; margin-bottom: 4px; }
 
 .maquinas { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
 .maquinas-duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }

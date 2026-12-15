@@ -416,7 +416,7 @@ final class Horimetro
      * @return array{periodo: string, dia: string, inicio: string, fim: string, anterior: string, seguinte: string, cortado: bool,
      *               turnos: list<array<string, mixed>>, maquinas: list<array<string, mixed>>, pessoas: list<array<string, mixed>>, horas: float}
      */
-    public static function relatorio(string $periodo, string $dia, string $ate = ''): array
+    public static function relatorio(string $periodo, string $dia, string $ate = '', array $escolhidos = []): array
     {
         $ler = static function (string $texto): ?DateTimeImmutable {
             $data = DateTimeImmutable::createFromFormat('!Y-m-d', $texto);
@@ -449,18 +449,25 @@ final class Horimetro
 
         // Os nomes de uma vez só: um mês tem centenas de turnos.
         $nomes = [];
+        $equipamentos = [];
+        $tipos = ['pa' => 'Pá carregadeira', 'retro' => 'Escavadeira', 'caminhao' => 'Caminhão'];
         foreach (['pas', 'retros', 'caminhoes'] as $chave) {
             foreach (Cadastro::listar($chave) as $item) {
                 $nomes[self::tipoDaChave($chave) . ':' . $item['id']] = (string) $item['nome'];
+                $equipamentos[$tipos[self::tipoDaChave($chave)]][self::tipoDaChave($chave) . ':' . $item['id']] = (string) $item['nome'];
             }
         }
-        $tipos = ['pa' => 'Pá carregadeira', 'retro' => 'Escavadeira', 'caminhao' => 'Caminhão'];
+        // Nenhum escolhido (ou só valores que não existem): todos os equipamentos.
+        $escolhidos = array_values(array_intersect(array_map('strval', $escolhidos), array_keys($nomes)));
         $turnos = [];
         $maquinas = [];
         $pessoas = [];
         $horas = 0.0;
         foreach ($comando->fetchAll() as $turno) {
             $chave = $turno['tipo'] . ':' . $turno['maquina_id'];
+            if ($escolhidos !== [] && !in_array($chave, $escolhidos, true)) {
+                continue;
+            }
             $turno['nome'] = $nomes[$chave] ?? 'Máquina';
             $turno['dia'] = substr((string) $turno['comeco'], 0, 10);
             $turnos[] = $turno;
@@ -487,6 +494,8 @@ final class Horimetro
             'maquinas' => $maquinas,
             'pessoas' => $pessoas,
             'horas' => round($horas, 1),
+            'equipamentos' => $equipamentos,
+            'escolhidos' => $escolhidos,
         ];
     }
 

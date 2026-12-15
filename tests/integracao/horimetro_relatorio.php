@@ -40,5 +40,11 @@ ok(Horimetro::relatorio('periodo', '2026-12-13', '2026-12-08')['inicio'] === '20
 $longo = Horimetro::relatorio('periodo', '2022-01-15', '2026-12-31');
 ok($longo['cortado'] && $longo['fim'] === '2023-01-15', 'mais de um ano: corta em 366 dias e avisa', $longo['fim']);
 ok(!Horimetro::relatorio('periodo', '2022-01-15', '2022-05-15')['cortado'], 'de 15/01/2022 a 15/05/2022: inteiro');
+$soPa = Horimetro::relatorio('semana', '2026-12-09', '', ['pa:1']);
+ok(count($soPa['turnos']) === 2 && $soPa['horas'] === 18.0 && count($soPa['maquinas']) === 1 && $soPa['escolhidos'] === ['pa:1'], 'só a pá escolhida: os turnos e as horas dela', json_encode([count($soPa['turnos']), $soPa['horas']]));
+$duas = Horimetro::relatorio('semana', '2026-12-09', '', ['pa:1', 'caminhao:1']);
+ok(count($duas['turnos']) === 4 && $duas['horas'] === 32.0, 'dois equipamentos escolhidos', json_encode([count($duas['turnos']), $duas['horas']]));
+ok(count(Horimetro::relatorio('semana', '2026-12-09', '', ['pa:999', 'x'])['turnos']) === 5, 'equipamento que não existe: mostra todos');
+ok(isset($semana['equipamentos']['Pá carregadeira']['pa:1']), 'a lista de equipamentos para escolher');
 ok(Horimetro::relatorio('ano', 'ontem')['periodo'] === 'dia' && Horimetro::relatorio('dia', '2026-02-30')['dia'] === date('Y-m-d'), 'período ou dia inválido: o dia de hoje');
 fim();

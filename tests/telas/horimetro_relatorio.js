@@ -35,6 +35,15 @@ T.executar(async () => {
   await adm.click('form.busca button[type=submit]');
   ok(/De 10\/12\/2026 a 31\/12\/2026/.test(await txt(adm)) && /Horas trabalhadas\s*6,5 h/.test(await txt(adm)), 'período de uma data a outra', (await txt(adm)).slice(0, 300));
 
+  // Escolher o equipamento: só a escavadeira, e a escolha continua ao trocar de aba.
+  await adm.click('details.equipamentos summary');
+  await adm.check('input[name="maq[]"][value="retro:1"]');
+  await adm.click('form.busca button[type=submit]');
+  await adm.click('nav.filtros a:has-text("Mês")');
+  const soRetro = await txt(adm);
+  ok(/Horas trabalhadas\s*6,5 h/.test(soRetro) && /Equipamentos: 1 escolhido/.test(soRetro) && !/Pedro/.test(soRetro), 'escolhendo a escavadeira, o mês mostra só ela', soRetro.slice(0, 400));
+  ok(await adm.isChecked('input[name="maq[]"][value="retro:1"]'), 'a escolha continua marcada');
+
   // Só o administrativo.
   const pedro = await T.entrar(b, 'Pedro', 'pedro1234');
   const resposta = await pedro.request.get(BASE + '/manutencao/horimetro');
