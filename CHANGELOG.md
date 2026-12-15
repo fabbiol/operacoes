@@ -1,5 +1,15 @@
 # O que mudou
 
+## Dezembro de 2026: anexo nos problemas das máquinas
+
+- Na ficha da máquina, em **Registrar problema**, entrou o campo **Anexo (opcional)**: o PDF ou a foto da NF ou de uma anotação. O texto do problema continua como antes.
+- O problema com anexo mostra **Ver o anexo**, que abre o PDF ou a foto, também depois de resolvido.
+- Num problema aberto, **Anexar PDF ou foto** guarda o arquivo depois (por exemplo, quando a NF do conserto chega), e **Trocar o anexo** substitui.
+
+### Ao publicar esta versão
+1. Pode publicar com o turno rodando. O banco ganha sozinho o lugar do anexo; os problemas antigos ficam sem anexo.
+2. No Easypanel, toque em **Implantar** só na Operações ("operacoes"). O Fin Pro não muda. Os tablets não precisam de app novo.
+
 ## Dezembro de 2026: relatório do horímetro por dia, semana e mês
 
 - Em **Manutenção**, o botão **Relatório do horímetro** mostra qualquer dia, semana (segunda a domingo) ou mês: as horas de cada máquina, as horas de cada pessoa e todos os turnos, com o horímetro de entrada e de saída, o horário e como a máquina ficou.

@@ -5,6 +5,7 @@ storage/.schema-ok
 storage/fotos/
 storage/notas/
 storage/empenhos/
+storage/problemas/
 .DS_Store
 Thumbs.db
 storage/sessoes/

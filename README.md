@@ -285,7 +285,7 @@ Onde aparece:
 - **Painel**: quadro **Problemas nas máquinas**, com os problemas abertos. Tocar num problema abre a ficha da máquina.
 - **Monitor da TV**: faixa vermelha **Problemas nas máquinas**, enquanto houver algum aberto.
 - **Manutenção**: os problemas abertos de cada máquina.
-- **Ficha da máquina** (Cadastros): os problemas abertos, **Marcar resolvido** (com o que foi feito, se quiser), **Registrar problema** (quando o aviso chega por telefone) e os últimos resolvidos. Os turnos mostram se a pessoa entregou tudo certo ou avisou problema.
+- **Ficha da máquina** (Cadastros): os problemas abertos, **Marcar resolvido** (com o que foi feito, se quiser), **Registrar problema** (quando o aviso chega por telefone), com um **anexo** opcional (PDF ou foto da NF ou de uma anotação, até 5 MB), e os últimos resolvidos. Cada problema com anexo mostra **Ver o anexo**; num problema aberto dá para **Anexar PDF ou foto** depois, ou **Trocar o anexo**. Os turnos mostram se a pessoa entregou tudo certo ou avisou problema.
 - **Escolher máquina**: quem vai pegar a máquina vê o problema aberto embaixo do nome dela.
 - **Liberar máquina** (quando alguém foi embora sem soltar) também tem o campo **Problema na máquina**.
 

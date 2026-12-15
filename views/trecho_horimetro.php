@@ -10,7 +10,21 @@
                     <span class="cadastro-texto">
                         <strong><?= e((string) $problema['descricao']) ?></strong>
                         <small><?= e((string) $problema['usuario']) ?> · <?= e(quando((string) $problema['relatado_em'])) ?><?php if ($problema['horimetro'] !== null): ?> · horímetro <?= e(Horimetro::texto((float) $problema['horimetro'])) ?><?php endif; ?></small>
+                        <?php if (!empty($problema['anexo'])): ?>
+                            <a href="<?= e(url('cadastros/' . $tipo['chave'] . '/' . $item['id'] . '/problemas/' . (int) $problema['id'] . '/anexo')) ?>" target="_blank" rel="noopener">Ver o anexo</a>
+                        <?php endif; ?>
                     </span>
+                    <details class="anular">
+                        <summary><?= !empty($problema['anexo']) ? 'Trocar o anexo' : 'Anexar PDF ou foto' ?></summary>
+                        <form method="post" action="<?= e(url('cadastros/' . $tipo['chave'] . '/' . $item['id'] . '/problemas/' . (int) $problema['id'] . '/anexo')) ?>" class="formulario" enctype="multipart/form-data">
+                            <?= csrf_field() ?>
+                            <label class="campo">
+                                <span>PDF ou foto da NF ou de uma anotação</span>
+                                <input type="file" name="anexo" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+                            </label>
+                            <button type="submit" class="btn primario">Anexar</button>
+                        </form>
+                    </details>
                     <details class="anular">
                         <summary>Marcar resolvido</summary>
                         <form method="post" action="<?= e(url('cadastros/' . $tipo['chave'] . '/' . $item['id'] . '/problemas/' . (int) $problema['id'] . '/resolver')) ?>" class="formulario">
@@ -28,11 +42,16 @@
     <?php endif; ?>
     <details class="anular">
         <summary>Registrar problema</summary>
-        <form method="post" action="<?= e(url('cadastros/' . $tipo['chave'] . '/' . $item['id'] . '/problemas')) ?>" class="formulario">
+        <form method="post" action="<?= e(url('cadastros/' . $tipo['chave'] . '/' . $item['id'] . '/problemas')) ?>" class="formulario" enctype="multipart/form-data">
             <?= csrf_field() ?>
             <label class="campo">
                 <span>Qual é o problema?</span>
                 <textarea name="problema" rows="3" maxlength="<?= Problemas::TAMANHO ?>" required placeholder="Ex.: quebrou o ar-condicionado"></textarea>
+            </label>
+            <label class="campo">
+                <span>Anexo (opcional)</span>
+                <input type="file" name="anexo" accept="application/pdf,image/jpeg,image/png,image/webp">
+                <small class="dica">PDF ou foto da NF ou de uma anotação, até 5 MB.</small>
             </label>
             <button type="submit" class="btn primario">Registrar problema</button>
         </form>
@@ -45,6 +64,9 @@
                     <span class="cadastro-texto">
                         <strong><?= e((string) $problema['descricao']) ?></strong>
                         <small><?= e((string) $problema['usuario']) ?> · <?= e(quando((string) $problema['relatado_em'])) ?> · resolvido por <?= e((string) $problema['resolvido_por']) ?> em <?= e(quando((string) $problema['resolvido_em'])) ?><?php if (($problema['resolucao'] ?? '') !== ''): ?>: <?= e((string) $problema['resolucao']) ?><?php endif; ?></small>
+                        <?php if (!empty($problema['anexo'])): ?>
+                            <a href="<?= e(url('cadastros/' . $tipo['chave'] . '/' . $item['id'] . '/problemas/' . (int) $problema['id'] . '/anexo')) ?>" target="_blank" rel="noopener">Ver o anexo</a>
+                        <?php endif; ?>
                     </span>
                 </li>
             <?php endforeach; ?>
