@@ -405,6 +405,75 @@ final class Horimetro
         return array_map(self::turnoComNome(...), $comando->fetchAll());
     }
 
+    /**
+     * Relatório dos turnos do dia, da semana (segunda a domingo) ou do mês que contém $dia: cada turno, as horas por
+     * máquina e por pessoa. O turno conta no dia em que começou (sem o início gravado, no dia em que terminou).
+     *
+     * @return array{periodo: string, dia: string, inicio: string, fim: string, anterior: string, seguinte: string,
+     *               turnos: list<array<string, mixed>>, maquinas: list<array<string, mixed>>, pessoas: list<array<string, mixed>>, horas: float}
+     */
+    public static function relatorio(string $periodo, string $dia): array
+    {
+        $data = DateTimeImmutable::createFromFormat('!Y-m-d', $dia);
+        if (!$data || $data->format('Y-m-d') !== $dia) {
+            $data = new DateTimeImmutable('today');
+        }
+        $periodo = in_array($periodo, ['dia', 'semana', 'mes'], true) ? $periodo : 'dia';
+        [$inicio, $fim, $passo] = match ($periodo) {
+            'semana' => [$data->modify('monday this week'), $data->modify('monday this week')->modify('+6 days'), '1 week'],
+            'mes' => [$data->modify('first day of this month'), $data->modify('last day of this month'), '1 month'],
+            default => [$data, $data, '1 day'],
+        };
+
+        $comando = Db::pdo()->prepare(
+            'SELECT *, COALESCE(iniciado_em, encerrado_em) AS comeco FROM horimetro_turnos
+             WHERE COALESCE(iniciado_em, encerrado_em) >= ? AND COALESCE(iniciado_em, encerrado_em) < ?
+             ORDER BY comeco ASC, id ASC'
+        );
+        $comando->execute([$inicio->format('Y-m-d') . ' 00:00:00', $fim->modify('+1 day')->format('Y-m-d') . ' 00:00:00']);
+
+        // Os nomes de uma vez só: um mês tem centenas de turnos.
+        $nomes = [];
+        foreach (['pas', 'retros', 'caminhoes'] as $chave) {
+            foreach (Cadastro::listar($chave) as $item) {
+                $nomes[self::tipoDaChave($chave) . ':' . $item['id']] = (string) $item['nome'];
+            }
+        }
+        $tipos = ['pa' => 'Pá carregadeira', 'retro' => 'Escavadeira', 'caminhao' => 'Caminhão'];
+        $turnos = [];
+        $maquinas = [];
+        $pessoas = [];
+        $horas = 0.0;
+        foreach ($comando->fetchAll() as $turno) {
+            $chave = $turno['tipo'] . ':' . $turno['maquina_id'];
+            $turno['nome'] = $nomes[$chave] ?? 'Máquina';
+            $turno['dia'] = substr((string) $turno['comeco'], 0, 10);
+            $turnos[] = $turno;
+            $maquinas[$chave] ??= ['nome' => $turno['nome'], 'tipo' => $tipos[$turno['tipo']] ?? '', 'ordem' => array_search($turno['tipo'], array_keys($tipos), true), 'turnos' => 0, 'horas' => 0.0];
+            $maquinas[$chave]['turnos']++;
+            $maquinas[$chave]['horas'] += (float) $turno['horas'];
+            $pessoas[$turno['usuario']] ??= ['nome' => (string) $turno['usuario'], 'turnos' => 0, 'horas' => 0.0];
+            $pessoas[$turno['usuario']]['turnos']++;
+            $pessoas[$turno['usuario']]['horas'] += (float) $turno['horas'];
+            $horas += (float) $turno['horas'];
+        }
+        usort($maquinas, static fn (array $a, array $b): int => [$a['ordem'], $a['nome']] <=> [$b['ordem'], $b['nome']]);
+        usort($pessoas, static fn (array $a, array $b): int => [$b['horas'], $a['nome']] <=> [$a['horas'], $b['nome']]);
+
+        return [
+            'periodo' => $periodo,
+            'dia' => $data->format('Y-m-d'),
+            'inicio' => $inicio->format('Y-m-d'),
+            'fim' => $fim->format('Y-m-d'),
+            'anterior' => $inicio->modify('-' . $passo)->format('Y-m-d'),
+            'seguinte' => $inicio->modify('+' . $passo)->format('Y-m-d'),
+            'turnos' => $turnos,
+            'maquinas' => $maquinas,
+            'pessoas' => $pessoas,
+            'horas' => round($horas, 1),
+        ];
+    }
+
     /** @param array<string, mixed> $turno
      *  @return array<string, mixed>
      */

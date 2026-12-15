@@ -1,5 +1,14 @@
 # O que mudou
 
+## Dezembro de 2026: relatório do horímetro por dia, semana e mês
+
+- Em **Manutenção**, o botão **Relatório do horímetro** mostra qualquer dia, semana (segunda a domingo) ou mês: as horas de cada máquina, as horas de cada pessoa e todos os turnos, com o horímetro de entrada e de saída, o horário e como a máquina ficou.
+- Vale para tudo o que já foi gravado: os turnos antigos também aparecem.
+
+### Ao publicar esta versão
+1. Pode publicar com o turno rodando. O banco não muda.
+2. No Easypanel, toque em **Implantar** só na Operações ("operacoes"). O Fin Pro não muda. Os tablets não precisam de app novo.
+
 ## Dezembro de 2026: outras atividades da escavadeira (abertura de estrada...)
 
 - Na tela da escavadeira, na Lavra, embaixo de **Iniciar limpeza da lavra**, entrou **Outra atividade**: **Abertura de estrada** ou **Outra**, em que o operador escreve qual é.
