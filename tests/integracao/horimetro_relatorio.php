@@ -34,5 +34,11 @@ $mes = Horimetro::relatorio('mes', '2026-12-20');
 ok($mes['inicio'] === '2026-12-01' && $mes['fim'] === '2026-12-31' && count($mes['turnos']) === 6 && $mes['horas'] === 42.5, 'mês: dezembro inteiro, sem o 30/11', json_encode([$mes['inicio'], $mes['fim'], count($mes['turnos']), $mes['horas']]));
 ok($mes['anterior'] === '2026-11-01' && $mes['seguinte'] === '2027-01-01', 'mês: anterior e seguinte');
 
+$livre = Horimetro::relatorio('periodo', '2026-12-08', '2026-12-13');
+ok($livre['inicio'] === '2026-12-08' && $livre['fim'] === '2026-12-13' && count($livre['turnos']) === 4 && $livre['horas'] === 28.5, 'período livre: de 08/12 a 13/12', json_encode([count($livre['turnos']), $livre['horas']]));
+ok(Horimetro::relatorio('periodo', '2026-12-13', '2026-12-08')['inicio'] === '2026-12-08', 'datas trocadas: o relatório inverte');
+$longo = Horimetro::relatorio('periodo', '2022-01-15', '2026-12-31');
+ok($longo['cortado'] && $longo['fim'] === '2023-01-15', 'mais de um ano: corta em 366 dias e avisa', $longo['fim']);
+ok(!Horimetro::relatorio('periodo', '2022-01-15', '2022-05-15')['cortado'], 'de 15/01/2022 a 15/05/2022: inteiro');
 ok(Horimetro::relatorio('ano', 'ontem')['periodo'] === 'dia' && Horimetro::relatorio('dia', '2026-02-30')['dia'] === date('Y-m-d'), 'período ou dia inválido: o dia de hoje');
 fim();

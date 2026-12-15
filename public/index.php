@@ -365,7 +365,7 @@ function despachar(string $path, string $method): void
         exigir_admin();
         render('horimetro_relatorio', [
             'titulo' => 'Relatório do horímetro',
-            'relatorio' => Horimetro::relatorio((string) ($_GET['periodo'] ?? 'dia'), trim((string) ($_GET['dia'] ?? date('Y-m-d')))),
+            'relatorio' => Horimetro::relatorio((string) ($_GET['periodo'] ?? 'dia'), trim((string) ($_GET['dia'] ?? date('Y-m-d'))), trim((string) ($_GET['ate'] ?? ''))),
         ]);
         return;
     }
