@@ -64,6 +64,7 @@ Para ver o que o `rodar.sh` faz quando o banco não está no ar, aponte para uma
 **integracao** (`tests/integracao/`, banco temporário; PHP direto no código ou HTTP puro)
 - `lavra` — relatório da lavra: médias de fila, estrada, volta e ciclo; garagem, oficina, fila que atravessa a noite, desconto da limpeza da escavadeira.
 - `medias_patio` — relatório do pátio: fila e carga que atravessam a meia-noite ficam fora das médias.
+- `horimetro_relatorio` — relatório do horímetro: dia, semana (segunda a domingo) e mês, horas por máquina e por pessoa, turno da noite no dia em que começou, turno antigo sem início, anterior/seguinte e dia inválido.
 - `finalizar_corrigir_horimetro` — quem pode finalizar a carga, correção do carregado (soma das viagens do fracionado), cancelar viagem do fracionado que já saiu (o saldo é refeito), correção da entrada do horímetro.
 - `posse` — posse das máquinas (pá, retro, caminhão): quem está com quê, liberação pelo administrativo, dois toques ao mesmo tempo, sessão antiga que vira posse no banco.
 - `varrer_telas` — abre as telas principais com cada papel (administrativo, operadora, motorista, "ambos") e procura erro do PHP ou resposta 5xx.
@@ -97,6 +98,7 @@ Para ver o que o `rodar.sh` faz quando o banco não está no ar, aponte para uma
 - `tv_tela_cheia`, `tv_toque`, `tv_tamanhos` — Monitor da TV em tela cheia, com mouse e com toque, e em vários tamanhos de televisão.
 - `tv_dia_cheio` — Monitor num dia movimentado (pás, pista, problemas, limpeza, escavadeira na oficina, britador, vendas por forma): cada aviso na coluna certa e nada cortado.
 - `britador` — operador do britador secundário: cadastro, iniciar, problema, resolver, terminar e o que o Monitor recebe.
+- `horimetro_relatorio` — o administrativo abre pela Manutenção; mês com os turnos por dia, abas Dia e Semana, ‹ volta uma semana; operador não abre.
 - `forma_pagamento` — forma de pagamento obrigatória para liberar, corrigida na ficha e somada por forma no vendido.
 - `finpro` — integração com o Fin Pro contra um servidor falso (Node, no próprio teste): nota lida do PDF e lançada com Pix vai na hora com o PDF e a chave Bearer; Dinheiro não vai; resposta 500 deixa esperando com o motivo e a consulta do Monitor tenta de novo na hora certa; Reenviar; forma corrigida para Transferência (formulário e quadro do valor); o PDF abre na ficha; CNPJ/CPF do cliente lido, recusado com dígito errado, mostrado formatado e enviado só com os números.
 - `planilha_estoque` — a planilha do estoque entra uma vez, dia por dia, só com a pá 656, a Brita 01 e o Pedrisco no cadastro.

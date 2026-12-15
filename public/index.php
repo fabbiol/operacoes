@@ -361,6 +361,15 @@ function despachar(string $path, string $method): void
         return;
     }
 
+    if ($path === 'manutencao/horimetro') {
+        exigir_admin();
+        render('horimetro_relatorio', [
+            'titulo' => 'Relatório do horímetro',
+            'relatorio' => Horimetro::relatorio((string) ($_GET['periodo'] ?? 'dia'), trim((string) ($_GET['dia'] ?? date('Y-m-d')))),
+        ]);
+        return;
+    }
+
     if (preg_match('#^cadastros/(pas|retros|caminhoes)/(\d+)/horimetro$#', $path, $m) && $method === 'POST') {
         exigir_cadastro($m[1]);
         csrf_check();
