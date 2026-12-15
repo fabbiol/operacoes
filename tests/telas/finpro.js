@@ -1,6 +1,7 @@
 // Integração com o Fin Pro: as notas Pix e Transferência vão sozinhas para um servidor falso que responde como o Fin Pro
-// (contrato em docs/superpowers/specs/2026-10-23-integracao-finpro-design.md). Envio na hora com o PDF lido, Dinheiro
-// não vai, falha e nova tentativa pela consulta do Monitor, Reenviar, a forma corrigida na ficha e o CNPJ/CPF do cliente.
+// (contrato em docs/superpowers/specs/2026-10-23-integracao-finpro-design.md). Envio na hora com o PDF lido, Cartão
+// não vai, falha e nova tentativa pela consulta do Monitor, Reenviar, a forma corrigida na ficha, o CNPJ/CPF do cliente
+// e a nota em Dinheiro (vira venda no caixa do Fin Pro).
 const T = require('../lib/teste');
 const http = require('http');
 const fs = require('fs');
@@ -96,10 +97,10 @@ T.executar(async () => {
   const pdf = await p.request.get(new URL(href, BASE).href);
   ok(pdf.status() === 200 && pdf.headers()['content-type'] === 'application/pdf' && (await pdf.body()).subarray(0, 4).toString() === '%PDF', 'o link "PDF da nota" abre o PDF', String(pdf.status()));
 
-  // 3. Dinheiro não vai.
-  const id3 = await lancarAMao(p, '9103', 'dinheiro');
-  ok(recebidos.length === 1 && sql(`SELECT COUNT(*) FROM finpro_envios WHERE ordem_id=${id3}`) === '0', 'nota em Dinheiro não vai para o Fin Pro');
-  ok(!/Fin Pro/.test(await txt(p)), 'a ficha da nota em Dinheiro não fala do Fin Pro');
+  // 3. Cartão não vai.
+  const id3 = await lancarAMao(p, '9103', 'cartao');
+  ok(recebidos.length === 1 && sql(`SELECT COUNT(*) FROM finpro_envios WHERE ordem_id=${id3}`) === '0', 'nota no Cartão não vai para o Fin Pro');
+  ok(!/Fin Pro/.test(await txt(p)), 'a ficha da nota no Cartão não fala do Fin Pro');
 
   // 4. Fin Pro com erro: fica esperando, com o motivo.
   resposta = 500;
@@ -124,7 +125,7 @@ T.executar(async () => {
   ok(recebidos.length === 4 && ultimo().origem_id === id1 && Buffer.isBuffer(ultimo().arquivo), 'Reenviar manda a mesma origem_id, com o PDF');
   ok(/Enviada ao Fin Pro em/.test(await txt(p)), 'depois do Reenviar, a ficha mostra enviada');
 
-  // 7. Forma corrigida de Dinheiro para Transferência no formulário da ficha: vai na hora.
+  // 7. Forma corrigida de Cartão para Transferência no formulário da ficha: vai na hora.
   await p.goto(BASE + '/ordens/' + id3);
   await p.selectOption(`form[action$="/ordens/${id3}"] select[name=nf_pagamento]`, 'transferencia');
   await enviar(p, `form[action$="/ordens/${id3}"] button[type=submit]`);
@@ -151,6 +152,11 @@ T.executar(async () => {
   ok(recebidos.length === 7 && ultimo().origem_id === id9b && ultimo().documento === '52998224725', 'o Fin Pro recebe o documento só com os números', JSON.stringify(ultimo().documento));
   await p.goto(BASE + '/ordens/' + id9b);
   ok(/CNPJ\/CPF do cliente\s*529\.982\.247-25/.test(await txt(p)), 'a ficha mostra o CPF formatado');
+
+  // 10. Dinheiro vai, com o valor: no Fin Pro vira uma venda no caixa.
+  const id10 = await lancarAMao(p, '9110', 'dinheiro');
+  ok(recebidos.length === 8 && ultimo().origem_id === id10 && ultimo().forma === 'dinheiro' && ultimo().valor === '1000.00', 'nota em Dinheiro vai com forma=dinheiro e o valor', JSON.stringify(ultimo()));
+  ok(/Enviada ao Fin Pro em/.test(await txt(p)), 'a ficha da nota em Dinheiro mostra que foi enviada');
 
   falso.close();
   await espera(10);

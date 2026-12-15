@@ -28,7 +28,11 @@ $enviado = $campos(Operacoes::buscar($id2));
 ok(FinPro::elegivel(Operacoes::buscar($id2)) && $enviado['forma'] === 'pix' && json_decode($enviado['pagamentos'], true) === [['forma' => 'cartao', 'valor' => '905.60'], ['forma' => 'pix', 'valor' => '1000.00']],
     'vai ao Fin Pro com a forma Pix e as partes', json_encode($enviado, JSON_UNESCAPED_UNICODE));
 $id3 = Operacoes::criar($com([['valor' => '905,60'], ['forma' => 'dinheiro', 'valor' => '1.000,00']], ['nf' => '9092', 'nf_pagamento' => 'cartao']), 'Fabio');
-ok(!FinPro::elegivel(Operacoes::buscar($id3)), 'cartão e dinheiro, sem Pix: não vai ao Fin Pro');
+$enviado = $campos(Operacoes::buscar($id3));
+ok(FinPro::elegivel(Operacoes::buscar($id3)) && $enviado['forma'] === 'dinheiro' && json_decode($enviado['pagamentos'], true) === [['forma' => 'cartao', 'valor' => '905.60'], ['forma' => 'dinheiro', 'valor' => '1000.00']],
+    'cartão e dinheiro: vai ao Fin Pro com a forma dinheiro e as partes (o dinheiro vira venda no caixa)', json_encode($enviado, JSON_UNESCAPED_UNICODE));
+$id4 = Operacoes::criar($com([['valor' => '905,60'], ['forma' => 'cheque', 'valor' => '1.000,00']], ['nf' => '9093', 'nf_pagamento' => 'cartao']), 'Fabio');
+ok(!FinPro::elegivel(Operacoes::buscar($id4)), 'cartão e cheque, sem Pix, Transferência nem dinheiro: não vai ao Fin Pro');
 ok($campos(Operacoes::buscar(1))['pagamentos'] === '', 'nota de uma forma só: sem as partes');
 
 // Corrigir na ficha: valor sozinho (Controle) bloqueado; o formulário com as formas troca ou tira as partes.
