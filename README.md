@@ -30,7 +30,8 @@ Em **Fila › Carregamento › Nova ordem**, o quadro **Ler a nota fiscal** rece
 
 Quando o mesmo caminhão leva mais de um material na mesma nota (por exemplo, 10 t de Brita 1 e 5 t de Pó de pedra), toque em **+ Outro material nesta carga** no formulário da ordem e preencha o material e a quantidade de cada um. São até 5 materiais por carga, todos na unidade da ordem. Para mais que isso, faça uma nota por vez.
 
-- A carga sai **inteira, numa viagem só**: não pode ser marcada como **Carregamento fracionado**.
+- A carga sai **inteira, numa viagem só**.
+- Se o caminhão vai levar **cada material numa viagem** (por exemplo, a Brita hoje e o Pó de pedra quando voltar), marque também **Carregamento fracionado**. A viagem 1 leva só o primeiro material. Quando o operador finaliza (sem digitar a quantidade: o material sai inteiro), a viagem do próximo material fica em **Saldo a buscar**, esperando o cliente voltar. Nessa nota não dá para corrigir a quantidade carregada nem cancelar uma viagem que já saiu.
 - O cartão do pátio mostra os materiais um embaixo do outro. O operador da pá inicia e finaliza uma vez só, sem digitar nada a mais.
 - A ficha, a fila, o Controle (com a soma no vendido, no carregado e no carregado do dia), o Monitor da TV e "Meus trabalhos" mostram todos os materiais.
 - A nota vai para o Fin Pro com os materiais juntos, por exemplo "Brita 1 (10,00 t) + Pó de pedra (5,00 t)".

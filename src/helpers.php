@@ -939,12 +939,16 @@ function unidade_rotulo(string $unidade): string
 
 /**
  * Os outros materiais de uma carga com mais de um (o primeiro é material_nome/quantidade_autorizada da ordem),
- * lidos da coluna outros_materiais que Operacoes::sqlBase traz em JSON.
+ * lidos da coluna outros_materiais que Operacoes::sqlBase traz em JSON. Na nota fracionada, cada material vai numa
+ * viagem: nenhum outro sai neste caminhão, e só $daNota (todos os materiais da nota) traz a lista.
  *
  * @return list<array{material: string, quantidade: float}>
  */
-function outros_materiais(array $ordem): array
+function outros_materiais(array $ordem, bool $daNota = false): array
 {
+    if (!$daNota && (int) ($ordem['fracionado'] ?? 0) === 1) {
+        return [];
+    }
     $lista = json_decode((string) ($ordem['outros_materiais'] ?? ''), true);
     if (!is_array($lista)) {
         return [];

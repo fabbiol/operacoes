@@ -165,7 +165,7 @@ final class FinPro
      */
     private static function material(array $ordem): string
     {
-        $outros = outros_materiais($ordem);
+        $outros = outros_materiais($ordem, true);
         if ($outros === []) {
             return (string) ($ordem['material_nome'] ?? '');
         }

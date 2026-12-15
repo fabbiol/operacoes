@@ -78,6 +78,10 @@
     <section class="bloco viagens">
         <h2>Fracionado: viagens desta nota</h2>
         <?php $unidade = unidade_rotulo((string) $ordem['unidade']); ?>
+        <?php if (!empty($porMaterial) && isset($grupo['viagens'][0])): ?>
+            <?php $primeira = $grupo['viagens'][0]; ?>
+            <p class="nota">Cada material vai inteiro numa viagem: <?= e(formatar_quantidade((string) $primeira['quantidade_autorizada']) . ' ' . $unidade . ' · ' . $primeira['material_nome']) ?><?php foreach (outros_materiais($primeira, true) as $outro): ?> + <?= e(formatar_quantidade($outro['quantidade']) . ' ' . $unidade . ' · ' . $outro['material']) ?><?php endforeach; ?>.</p>
+        <?php endif; ?>
         <dl class="ficha">
             <div><dt>Total da nota</dt><dd><?= e(formatar_quantidade($grupo['total']) . ' ' . $unidade) ?></dd></div>
             <div><dt>Já carregado</dt><dd><?= e(formatar_quantidade($grupo['carregado']) . ' ' . $unidade) ?></dd></div>
@@ -92,7 +96,7 @@
                             <td><?= (int) $viagem['viagem'] ?></td>
                             <td><a href="<?= e(url('ordens/' . $viagem['id'])) ?>"><?= e($viagem['ordem']) ?></a></td>
                             <td><span class="selo status-<?= e($viagem['status']) ?>"><?= e(status_rotulo($viagem['status'])) ?></span></td>
-                            <td><?= $viagem['quantidade_carregada'] !== null ? e(formatar_quantidade((string) $viagem['quantidade_carregada']) . ' ' . $unidade) : '—' ?></td>
+                            <td><?= $viagem['quantidade_carregada'] !== null ? e(formatar_quantidade((string) $viagem['quantidade_carregada']) . ' ' . $unidade . (!empty($porMaterial) ? ' · ' . $viagem['material_nome'] : '')) : '—' ?></td>
                             <td><?= $viagem['fim_carregamento'] ? e(quando((string) $viagem['fim_carregamento'])) : '—' ?></td>
                             <td><?= e($viagem['operador'] ?: '—') ?></td>
                         </tr>
@@ -251,7 +255,7 @@ if (!empty($grupo) && (int) ($ordem['ordem_principal_id'] ?? 0) === 0 && $grupo[
     </section>
 <?php endif; ?>
 
-<?php if (in_array($ordem['status'], ['aguardando_conferencia', 'concluido'], true) && (!function_exists('outros_materiais') || outros_materiais($ordem) === [])): ?>
+<?php if (in_array($ordem['status'], ['aguardando_conferencia', 'concluido'], true) && empty($porMaterial) && (!function_exists('outros_materiais') || outros_materiais($ordem) === [])): ?>
     <details class="corrigir-carregado bloco">
         <summary>Corrigir a quantidade carregada</summary>
         <form method="post" action="<?= e(url('ordens/' . $ordem['id'] . '/carregado')) ?>" class="formulario">
