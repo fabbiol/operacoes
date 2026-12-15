@@ -28,6 +28,13 @@ T.executar(async () => {
   await adm.click('a[aria-label="Anterior"]');
   ok(/Semana de 07\/12\/2026 a 13\/12\/2026/.test(await txt(adm)) && /Horas trabalhadas\s*14,5 h/.test(await txt(adm)), '‹ volta uma semana inteira');
 
+  // Período livre: de uma data a outra.
+  await adm.click('nav.filtros a:has-text("Período")');
+  await adm.fill('form.busca input[name=dia]', '2026-12-10');
+  await adm.fill('form.busca input[name=ate]', '2026-12-31');
+  await adm.click('form.busca button[type=submit]');
+  ok(/De 10\/12\/2026 a 31\/12\/2026/.test(await txt(adm)) && /Horas trabalhadas\s*6,5 h/.test(await txt(adm)), 'período de uma data a outra', (await txt(adm)).slice(0, 300));
+
   // Só o administrativo.
   const pedro = await T.entrar(b, 'Pedro', 'pedro1234');
   const resposta = await pedro.request.get(BASE + '/manutencao/horimetro');

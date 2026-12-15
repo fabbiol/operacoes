@@ -405,25 +405,40 @@ final class Horimetro
         return array_map(self::turnoComNome(...), $comando->fetchAll());
     }
 
+    /** Período livre do relatório: no máximo um ano, para a página não ficar pesada demais. */
+    public const RELATORIO_MAX_DIAS = 366;
+
     /**
-     * Relatório dos turnos do dia, da semana (segunda a domingo) ou do mês que contém $dia: cada turno, as horas por
-     * máquina e por pessoa. O turno conta no dia em que começou (sem o início gravado, no dia em que terminou).
+     * Relatório dos turnos do dia, da semana (segunda a domingo) ou do mês que contém $dia, ou de $dia até $ate
+     * ("periodo": datas trocadas se invertem; mais de um ano é cortado e marcado em "cortado"): cada turno, as horas
+     * por máquina e por pessoa. O turno conta no dia em que começou (sem o início gravado, no dia em que terminou).
      *
-     * @return array{periodo: string, dia: string, inicio: string, fim: string, anterior: string, seguinte: string,
+     * @return array{periodo: string, dia: string, inicio: string, fim: string, anterior: string, seguinte: string, cortado: bool,
      *               turnos: list<array<string, mixed>>, maquinas: list<array<string, mixed>>, pessoas: list<array<string, mixed>>, horas: float}
      */
-    public static function relatorio(string $periodo, string $dia): array
+    public static function relatorio(string $periodo, string $dia, string $ate = ''): array
     {
-        $data = DateTimeImmutable::createFromFormat('!Y-m-d', $dia);
-        if (!$data || $data->format('Y-m-d') !== $dia) {
-            $data = new DateTimeImmutable('today');
-        }
-        $periodo = in_array($periodo, ['dia', 'semana', 'mes'], true) ? $periodo : 'dia';
+        $ler = static function (string $texto): ?DateTimeImmutable {
+            $data = DateTimeImmutable::createFromFormat('!Y-m-d', $texto);
+
+            return $data && $data->format('Y-m-d') === $texto ? $data : null;
+        };
+        $data = $ler($dia) ?? new DateTimeImmutable('today');
+        $periodo = in_array($periodo, ['dia', 'semana', 'mes', 'periodo'], true) ? $periodo : 'dia';
+        $cortado = false;
         [$inicio, $fim, $passo] = match ($periodo) {
             'semana' => [$data->modify('monday this week'), $data->modify('monday this week')->modify('+6 days'), '1 week'],
             'mes' => [$data->modify('first day of this month'), $data->modify('last day of this month'), '1 month'],
+            'periodo' => [$data, $ler($ate) ?? $data, '1 day'],
             default => [$data, $data, '1 day'],
         };
+        if ($fim < $inicio) {
+            [$inicio, $fim] = [$fim, $inicio];
+        }
+        if ($inicio->diff($fim)->days >= self::RELATORIO_MAX_DIAS) {
+            $fim = $inicio->modify('+' . (self::RELATORIO_MAX_DIAS - 1) . ' days');
+            $cortado = true;
+        }
 
         $comando = Db::pdo()->prepare(
             'SELECT *, COALESCE(iniciado_em, encerrado_em) AS comeco FROM horimetro_turnos
@@ -467,6 +482,7 @@ final class Horimetro
             'fim' => $fim->format('Y-m-d'),
             'anterior' => $inicio->modify('-' . $passo)->format('Y-m-d'),
             'seguinte' => $inicio->modify('+' . $passo)->format('Y-m-d'),
+            'cortado' => $cortado,
             'turnos' => $turnos,
             'maquinas' => $maquinas,
             'pessoas' => $pessoas,

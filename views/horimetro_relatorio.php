@@ -5,6 +5,7 @@ $br = static fn (string $dia): string => substr($dia, 8, 2) . '/' . substr($dia,
 $titulo = match ($r['periodo']) {
     'semana' => 'Semana de ' . $br($r['inicio']) . ' a ' . $br($r['fim']),
     'mes' => ucfirst($meses[(int) substr($r['inicio'], 5, 2)]) . ' de ' . substr($r['inicio'], 0, 4),
+    'periodo' => 'De ' . $br($r['inicio']) . ' a ' . $br($r['fim']),
     default => 'Dia ' . $br($r['inicio']),
 };
 $link = static fn (string $periodo, string $dia): string => url('manutencao/horimetro?periodo=' . $periodo . '&dia=' . rawurlencode($dia));
@@ -22,15 +23,28 @@ $horas = static fn (float $valor): string => Horimetro::texto($valor);
     <a class="<?= $r['periodo'] === 'dia' ? 'ativo' : '' ?>" href="<?= e($link('dia', $r['dia'])) ?>">Dia</a>
     <a class="<?= $r['periodo'] === 'semana' ? 'ativo' : '' ?>" href="<?= e($link('semana', $r['dia'])) ?>">Semana</a>
     <a class="<?= $r['periodo'] === 'mes' ? 'ativo' : '' ?>" href="<?= e($link('mes', $r['dia'])) ?>">Mês</a>
+    <a class="<?= $r['periodo'] === 'periodo' ? 'ativo' : '' ?>" href="<?= e($link('periodo', $r['inicio']) . '&ate=' . rawurlencode($r['fim'])) ?>">Período</a>
 </nav>
 
-<form class="busca" method="get" action="<?= e(url('manutencao/horimetro')) ?>">
-    <input type="hidden" name="periodo" value="<?= e($r['periodo']) ?>">
-    <a class="btn secundario" href="<?= e($link($r['periodo'], $r['anterior'])) ?>" aria-label="Anterior">‹</a>
-    <input type="date" name="dia" value="<?= e($r['dia']) ?>" aria-label="Dia">
-    <button type="submit" class="btn secundario">Ver</button>
-    <a class="btn secundario" href="<?= e($link($r['periodo'], $r['seguinte'])) ?>" aria-label="Seguinte">›</a>
-</form>
+<?php if ($r['periodo'] === 'periodo'): ?>
+    <form class="busca" method="get" action="<?= e(url('manutencao/horimetro')) ?>">
+        <input type="hidden" name="periodo" value="periodo">
+        <label class="campo"><span>De</span><input type="date" name="dia" value="<?= e($r['inicio']) ?>" required></label>
+        <label class="campo"><span>Até</span><input type="date" name="ate" value="<?= e($r['fim']) ?>" required></label>
+        <button type="submit" class="btn secundario">Ver</button>
+    </form>
+    <?php if ($r['cortado']): ?>
+        <p class="aviso atencao">O período vai até 1 ano por vez: mostrando de <?= e($br($r['inicio'])) ?> a <?= e($br($r['fim'])) ?>.</p>
+    <?php endif; ?>
+<?php else: ?>
+    <form class="busca" method="get" action="<?= e(url('manutencao/horimetro')) ?>">
+        <input type="hidden" name="periodo" value="<?= e($r['periodo']) ?>">
+        <a class="btn secundario" href="<?= e($link($r['periodo'], $r['anterior'])) ?>" aria-label="Anterior">‹</a>
+        <input type="date" name="dia" value="<?= e($r['dia']) ?>" aria-label="Dia">
+        <button type="submit" class="btn secundario">Ver</button>
+        <a class="btn secundario" href="<?= e($link($r['periodo'], $r['seguinte'])) ?>" aria-label="Seguinte">›</a>
+    </form>
+<?php endif; ?>
 
 <h2><?= e($titulo) ?></h2>
 <div class="tempos">
