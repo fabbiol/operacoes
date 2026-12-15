@@ -1463,6 +1463,7 @@ function tela_finalizar(int $id, string $method): void
         'ordem' => $ordem,
         'nota' => $nota,
         'quantidade' => $quantidade,
+        'porMaterial' => Operacoes::cadaMaterialNumaViagem($ordem),
         'erro' => $erro,
     ]);
 }
@@ -1992,6 +1993,7 @@ function tela_ordem(int $id, string $method, ?array $notaDepois = null): void
         'ordem' => $ordem,
         'documento' => NotaFiscal::formatarDocumento($ordem['nf_documento'] ?? null),
         'grupo' => (int) ($ordem['fracionado'] ?? 0) === 1 ? Operacoes::viagensDe(Operacoes::grupo($ordem)) : null,
+        'porMaterial' => Operacoes::cadaMaterialNumaViagem($ordem),
         'editavel' => $editavel,
         'formulario' => $editavel ? dados_formulario($ordem, null, null) : null,
         'finpro' => $finpro !== null ? ['texto' => $finpro, 'reenviar' => FinPro::elegivel($ordem)] : null,

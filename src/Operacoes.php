@@ -647,8 +647,12 @@ final class Operacoes
             throw new InvalidArgumentException('Esta carga está com ' . $iniciou . '. Só quem iniciou finaliza (ou o administrativo).');
         }
         $carregada = null;
+        $porMaterial = self::cadaMaterialNumaViagem($ordem);
         if ((int) ($ordem['fracionado'] ?? 0) === 1) {
-            $carregada = self::quantidadeDaViagem((string) $quantidade, $ordem);
+            // Cada material numa viagem: o material sai inteiro, o operador não digita nada.
+            $carregada = $porMaterial
+                ? number_format((float) $ordem['quantidade_autorizada'], 2, '.', '')
+                : self::quantidadeDaViagem((string) $quantidade, $ordem);
         }
 
         $nota = limpar_longo($nota, 1000);
@@ -676,6 +680,8 @@ final class Operacoes
                 $resto = round((float) $ordem['quantidade_autorizada'] - (float) $carregada, 2);
                 if ($resto > 0) {
                     self::criarProximaViagem($ordem, $resto);
+                } elseif ($porMaterial && ($proximo = self::proximoMaterial($ordem)) !== null) {
+                    self::criarProximaViagem(['material_id' => $proximo['material_id']] + $ordem, (float) $proximo['quantidade']);
                 }
             }
             $pdo->commit();
@@ -683,6 +689,32 @@ final class Operacoes
             $pdo->rollBack();
             throw $e;
         }
+    }
+
+    /** Nota fracionada com mais de um material: cada material vai inteiro numa viagem, um depois do outro. */
+    public static function cadaMaterialNumaViagem(array $ordem): bool
+    {
+        return (int) ($ordem['fracionado'] ?? 0) === 1 && self::outrosDaOrdem(self::grupo($ordem)) !== [];
+    }
+
+    /**
+     * O próximo material da nota que ainda não tem viagem, na ordem do formulário; null quando todos já têm.
+     * shortcut: com o saldo de um material encerrado, os materiais seguintes não ganham viagem; se a nota tiver
+     * 3 materiais ou mais e isso acontecer, lance os que faltam numa ordem nova.
+     */
+    private static function proximoMaterial(array $ordem): ?array
+    {
+        $principalId = self::grupo($ordem);
+        $busca = Db::pdo()->prepare('SELECT material_id FROM fila_carregamentos WHERE id = ? OR ordem_principal_id = ?');
+        $busca->execute([$principalId, $principalId]);
+        $comViagem = array_map('intval', $busca->fetchAll(PDO::FETCH_COLUMN));
+        foreach (self::outrosDaOrdem($principalId) as $outro) {
+            if (!in_array($outro['material_id'], $comViagem, true)) {
+                return $outro;
+            }
+        }
+
+        return null;
     }
 
     /** Quanto o operador carregou nesta viagem do fracionado: mais que zero e no máximo o saldo. */
@@ -775,10 +807,10 @@ final class Operacoes
         $pendente = null;
         $ultima = null;
         foreach ($viagens as $linha) {
-            // Os outros materiais (carga de mais de um, que sai inteira) entram no total e no carregado.
+            // Os outros materiais entram no total da nota e, na carga que sai inteira, no carregado.
             $outros = array_sum(array_column(outros_materiais($linha), 'quantidade'));
             if ((int) ($linha['ordem_principal_id'] ?? 0) === 0) {
-                $total = (float) $linha['quantidade_autorizada'] + $outros;
+                $total = (float) $linha['quantidade_autorizada'] + array_sum(array_column(outros_materiais($linha, true), 'quantidade'));
             }
             if (in_array($linha['status'], ['aguardando_conferencia', 'concluido'], true)) {
                 $carregado += (float) ($linha['quantidade_carregada'] ?? $linha['quantidade_autorizada']) + $outros;
@@ -860,7 +892,7 @@ final class Operacoes
         $comando = Db::pdo()->prepare(
             "SELECT unidade, COUNT(*) AS cargas,
                     SUM(COALESCE(quantidade_carregada, quantidade_autorizada)
-                        + COALESCE((SELECT SUM(om.quantidade) FROM ordem_materiais om WHERE om.ordem_id = f.id), 0)) AS total
+                        + COALESCE((SELECT SUM(om.quantidade) FROM ordem_materiais om WHERE om.ordem_id = f.id AND f.fracionado = 0), 0)) AS total
              FROM fila_carregamentos f
              WHERE status IN ('aguardando_conferencia', 'concluido')
                AND fim_carregamento >= ? AND fim_carregamento <= ?
@@ -982,6 +1014,9 @@ final class Operacoes
 
         // Viagem seguinte do fracionado que já saiu: o que ela levou volta para o saldo da nota.
         $refazer = (int) ($ordem['ordem_principal_id'] ?? 0) > 0 && $ordem['status'] === 'aguardando_conferencia';
+        if ($refazer && self::cadaMaterialNumaViagem($ordem)) {
+            throw new InvalidArgumentException('Esta viagem já foi finalizada, e nesta nota cada material vai inteiro numa viagem: ela não pode ser cancelada.');
+        }
         $principalId = self::grupo($ordem);
         $jaEncerrado = $refazer && self::viagensDe($principalId)['encerrado'];
 
@@ -1018,6 +1053,9 @@ final class Operacoes
         }
         if (outros_materiais($ordem) !== []) {
             throw new InvalidArgumentException('Esta carga tem mais de um material e saiu inteira: a correção do carregado vale só para carga de um material.');
+        }
+        if (self::cadaMaterialNumaViagem($ordem)) {
+            throw new InvalidArgumentException('Nesta nota cada material vai inteiro numa viagem: a correção do carregado vale só para nota de um material.');
         }
         try {
             $valor = (float) parse_quantidade($bruto);
@@ -1143,10 +1181,8 @@ final class Operacoes
 
         self::exigirVinculo('materiais', $materialId, 'o material', isset($atual['material_id']) ? (int) $atual['material_id'] : null);
         $outros = self::outrosDoFormulario($post, $materialId, $atual);
+        // Fracionado com mais de um material: cada material vai inteiro numa viagem (Operacoes::finalizar).
         $fracionado = self::fracionadoDoFormulario($post, $atual);
-        if ($outros !== [] && $fracionado === 1) {
-            throw new InvalidArgumentException('Carga com mais de um material sai inteira, numa viagem só: desmarque "Carregamento fracionado" ou deixe um material.');
-        }
 
         return [
             'data' => parse_data_hora((string) ($post['data'] ?? '')),

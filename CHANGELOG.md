@@ -1,5 +1,15 @@
 # O que mudou
 
+## Dezembro de 2026: nota com mais de um material, cada material numa viagem
+
+- Quando a nota tem dois materiais (ou mais) e o caminhão leva **cada material numa viagem**, marque **Carregamento fracionado** junto com os materiais. Antes, o sistema não deixava.
+- A viagem 1 leva só o primeiro material. O operador finaliza sem digitar a quantidade (o material sai inteiro), e a viagem do próximo material fica em **Saldo a buscar** até o cliente voltar.
+- A nota, o valor e o envio ao Fin Pro continuam uma vez só, com todos os materiais. A ficha mostra os materiais da nota e qual viagem levou cada um.
+- Nessa nota não dá para corrigir a quantidade carregada nem cancelar uma viagem que já saiu.
+
+### Ao publicar esta versão
+1. Pode publicar com o turno rodando. O banco não muda.
+2. No Easypanel, toque em **Implantar** só na Operações ("operacoes"). O Fin Pro não muda. Os tablets não precisam de app novo.
 ## Dezembro de 2026: nota em dinheiro vai para o caixa do Fin Pro
 
 - A nota paga em **Dinheiro** (ou a parte em dinheiro de uma nota paga em mais de uma forma) passa a ir sozinha para o Fin Pro, como já acontecia com Pix e Transferência. Lá ela vira uma **Venda no caixa**.

@@ -6,7 +6,7 @@
 <?php else: ?>
     <form method="post" action="<?= e(url('carregamentos/' . $ordem['id'] . '/finalizar')) ?>" class="formulario">
         <?= csrf_field() ?>
-        <?php if ((int) ($ordem['fracionado'] ?? 0) === 1): ?>
+        <?php if ((int) ($ordem['fracionado'] ?? 0) === 1 && empty($porMaterial)): ?>
             <label class="campo">
                 <span>Quanto foi carregado nesta viagem? (<?= e(unidade_rotulo((string) $ordem['unidade'])) ?>)</span>
                 <input type="text" name="quantidade" inputmode="decimal" maxlength="12" required value="<?= e($quantidade ?? '') ?>" placeholder="0,00" autofocus>

@@ -169,7 +169,7 @@ $travado = !empty($travado);
         <input type="hidden" name="tem_fracionado" value="1">
         <label class="check">
             <input type="checkbox" name="fracionado" value="1" <?= !empty($valor['fracionado']) ? 'checked' : '' ?> <?= $travado ? 'disabled' : '' ?>>
-            <span>Carregamento fracionado: o cliente busca em várias viagens (o operador informa quanto levou em cada uma)</span>
+            <span>Carregamento fracionado: o cliente busca em várias viagens (o operador informa quanto levou em cada uma). Com mais de um material, cada material vai inteiro numa viagem.</span>
         </label>
     <?php endif; ?>
     <label class="campo">

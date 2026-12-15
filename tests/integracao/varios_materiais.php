@@ -1,6 +1,6 @@
 <?php
-// Carga com mais de um material (Operacoes::criar/atualizar com "outros"): grava até 5, recusa repetido, fracionado
-// e linha incompleta; soma no total e no carregado do dia; manda os materiais juntos ao Fin Pro.
+// Carga com mais de um material (Operacoes::criar/atualizar com "outros"): grava até 5, recusa repetido
+// e linha incompleta (fracionado com mais de um material: material_por_viagem.php); soma no total e no carregado do dia; manda os materiais juntos ao Fin Pro.
 require __DIR__ . '/../lib/cli.php';
 
 $pdo->exec("INSERT INTO materiais (material) VALUES ('Areia'), ('Pedrisco'), ('Brita 0'), ('Rachão')");
@@ -12,7 +12,6 @@ $com = fn (array $outros, array $extra = []) => $base + ['outros' => $outros] + 
 ok(str_contains(erro(fn () => Operacoes::criar($com([['material_id' => $id('Brita 1'), 'quantidade' => '5']]), 'Fabio')), 'duas vezes'), 'o mesmo material duas vezes: recusa');
 ok(str_contains(erro(fn () => Operacoes::criar($com([['material_id' => $id('Areia'), 'quantidade' => '']]), 'Fabio')), 'Informe a quantidade'), 'material sem quantidade: recusa');
 ok(str_contains(erro(fn () => Operacoes::criar($com([['material_id' => '', 'quantidade' => '3']]), 'Fabio')), 'Escolha o material'), 'quantidade sem material: recusa');
-ok(str_contains(erro(fn () => Operacoes::criar($com([['material_id' => $id('Areia'), 'quantidade' => '3']], ['fracionado' => '1']), 'Fabio')), 'sai inteira'), 'mais de um material e fracionado: recusa');
 $cinco = array_map(fn (string $nome) => ['material_id' => $id($nome), 'quantidade' => '1'], ['Pó de pedra', 'Areia', 'Pedrisco', 'Brita 0', 'Rachão']);
 ok(str_contains(erro(fn () => Operacoes::criar($com($cinco), 'Fabio')), 'no máximo 5'), 'seis materiais: recusa');
 ok((int) $pdo->query("SELECT COUNT(*) FROM fila_carregamentos WHERE nf = '5050'")->fetchColumn() === 0, 'nada foi gravado nas recusas');
