@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 /**
- * Manda ao Fin Pro (outro sistema do dono) as notas pagas por Pix ou Transferência, para conferir no extrato do banco.
+ * Manda ao Fin Pro (outro sistema do dono) as notas pagas por Pix ou Transferência, para conferir no extrato do banco,
+ * e as pagas em dinheiro, que lá viram uma venda no caixa.
  * Contrato: docs/superpowers/specs/2026-10-23-integracao-finpro-design.md. Cada ordem tem um registro em finpro_envios;
  * o envio é tentado na hora e, se falhar, de novo nas consultas que o Monitor e o Painel fazem sozinhos.
  */
 final class FinPro
 {
-    private const FORMAS = ['pix', 'transferencia'];
+    private const FORMAS = ['pix', 'transferencia', 'dinheiro'];
 
     public static function configurado(): bool
     {
@@ -17,8 +18,8 @@ final class FinPro
     }
 
     /**
-     * Vai para o Fin Pro: a ordem principal (não as viagens seguintes do fracionado), não cancelada, paga por Pix ou
-     * Transferência, ou com alguma parte em Pix ou Transferência (nota paga em mais de uma forma).
+     * Vai para o Fin Pro: a ordem principal (não as viagens seguintes do fracionado), não cancelada, paga por Pix,
+     * Transferência ou dinheiro, ou com alguma parte numa dessas formas (nota paga em mais de uma forma).
      */
     public static function elegivel(array $ordem): bool
     {
@@ -29,7 +30,7 @@ final class FinPro
             && self::formaDoFinPro($ordem) !== null;
     }
 
-    /** A forma que o Fin Pro espera (pix ou transferencia): a da nota, ou a primeira parte em Pix/Transferência. */
+    /** A forma que o Fin Pro espera (pix, transferencia ou dinheiro): a da nota, ou a primeira parte numa delas. */
     private static function formaDoFinPro(array $ordem): ?string
     {
         $formas = array_merge([(string) ($ordem['nf_pagamento'] ?? '')], array_column(pagamentos_da_nota($ordem), 'forma'));
@@ -190,7 +191,8 @@ final class FinPro
             // O mesmo dia em que a nota conta no vendido (Operacoes::vendas).
             'emitida_em' => (string) ($ordem['nf_emitida_em'] ?: ($ordem['nf_emitida_data'] ?: substr((string) $ordem['data'], 0, 10))),
             'forma' => (string) self::formaDoFinPro($ordem),
-            // Nota paga em mais de uma forma: as partes; o Fin Pro espera o comprovante só da parte em Pix/Transferência.
+            // Nota paga em mais de uma forma: as partes. O Fin Pro espera o comprovante só da parte em Pix/Transferência,
+            // e a parte em dinheiro vira venda no caixa.
             'pagamentos' => pagamentos_da_nota($ordem) === [] ? '' : (string) json_encode(array_map(
                 static fn (array $parte): array => ['forma' => $parte['forma'], 'valor' => number_format($parte['valor'], 2, '.', '')],
                 pagamentos_da_nota($ordem)

@@ -31,7 +31,7 @@ src/               classes de domínio, uma por assunto
   Estoque.php      estoque das pilhas (conchas lançadas pela pá)
   Britador.php     britador secundário: britagens e problemas
   NotaFiscal.php   leitura da NF-e (XML e PDF), o PDF guardado com a ordem (storage/notas/) e o empenho (storage/empenhos/)
-  FinPro.php       envio das notas Pix e Transferência ao Fin Pro (fila finpro_envios, cURL com prazo de 8 s)
+  FinPro.php       envio das notas Pix, Transferência e Dinheiro ao Fin Pro (fila finpro_envios, cURL com prazo de 8 s)
   Dashboard.php    dados do Monitor da TV
   Cadastro.php, Pessoas.php, Fotos.php, Tablets.php
 views/             templates PHP; trecho_*.php são pedaços reaproveitados

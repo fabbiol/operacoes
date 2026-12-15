@@ -1,5 +1,15 @@
 # O que mudou
 
+## Dezembro de 2026: nota em dinheiro vai para o caixa do Fin Pro
+
+- A nota paga em **Dinheiro** (ou a parte em dinheiro de uma nota paga em mais de uma forma) passa a ir sozinha para o Fin Pro, como já acontecia com Pix e Transferência. Lá ela vira uma **Venda no caixa**.
+- A nota em dinheiro precisa do valor. Sem ele, a ficha mostra o motivo, e a nota vai quando o valor for preenchido.
+- As notas em dinheiro lançadas antes desta versão não vão sozinhas. Se quiser alguma no caixa, abra a ficha e toque em **Reenviar ao Fin Pro**.
+
+### Ao publicar esta versão
+1. **Confira que o Fin Pro já está com o controle do caixa** (versão de 10/12/2026). Se não estiver, toque em **Implantar** no serviço "fin" primeiro.
+2. Depois, toque em **Implantar** na Operações ("operacoes"). Pode ser com o turno rodando. O banco não muda e os tablets não precisam de app novo.
+
 ## Novembro de 2026: PDF da nota no modelo novo (IBS/CBS)
 
 - O PDF da nota mudou de desenho com a reforma tributária (colunas de IBS/CBS). O sistema voltou a achar o material, a quantidade e a unidade nesse PDF, inclusive quando o quadro do produto sai em escada e com pontilhado (como na nota 7302). As notas no modelo antigo continuam sendo lidas.

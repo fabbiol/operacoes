@@ -806,7 +806,7 @@ function despachar(string $path, string $method): void
         $id = (int) $m[1];
         try {
             if (!FinPro::enfileirar($id)) {
-                flash_set('Só vai para o Fin Pro a nota Pix ou Transferência que não foi cancelada.', 'erro');
+                flash_set('Só vai para o Fin Pro a nota Pix, Transferência ou Dinheiro que não foi cancelada.', 'erro');
             } else {
                 $enviada = FinPro::enviar($id);
                 flash_set((string) FinPro::situacaoDa($id), $enviada ? 'ok' : 'erro');
@@ -2036,7 +2036,7 @@ function tela_ler_nota_depois(int $id): void
     ]);
 }
 
-/** Manda a nota ao Fin Pro na hora, se for Pix ou Transferência; se falhar, ela fica na fila. Nunca impede a tela de seguir. */
+/** Manda a nota ao Fin Pro na hora, se for Pix, Transferência ou Dinheiro; se falhar, ela fica na fila. Nunca impede a tela de seguir. */
 function finpro_enviar(int $ordemId): void
 {
     try {
