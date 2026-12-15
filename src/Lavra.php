@@ -379,7 +379,7 @@ final class Lavra
             $caixas = $completas;
             if (($tempos['limpeza'] ?? 0) > 0) {
                 // A espera durante a limpeza aparece à parte, logo depois da fila.
-                array_splice($caixas, 1, 0, [['Limpeza', $tempos['limpeza']]]);
+                array_splice($caixas, 1, 0, [['Limpeza e outras', $tempos['limpeza']]]);
             }
 
             return [
@@ -561,21 +561,28 @@ final class Lavra
     /** @var array<int, list<array{0: int, 1: int|null}>>|null início e fim (vazio = ainda limpando) por escavadeira */
     private static ?array $limpezas = null;
 
-    public static function iniciarLimpeza(int $retroId, string $operador): void
+    /** As atividades da escavadeira fora da carga que têm botão; outra qualquer o operador escreve. */
+    public const ATIVIDADES = ['Limpeza da lavra', 'Abertura de estrada'];
+
+    /** Limpeza da lavra ou outra atividade (abertura de estrada...): tudo vale como a limpeza nas médias. */
+    public static function iniciarLimpeza(int $retroId, string $operador, string $atividade = 'Limpeza da lavra'): void
     {
         if ($retroId < 1) {
             throw new InvalidArgumentException('Assuma a escavadeira hidráulica antes de começar a limpeza.');
         }
-        Db::comTrava('inicio_carga', static function () use ($retroId, $operador): void {
+        if (!in_array($atividade, self::ATIVIDADES, true)) {
+            $atividade = (string) limpar_texto($atividade, 60, true, 'o nome da atividade');
+        }
+        Db::comTrava('inicio_carga', static function () use ($retroId, $operador, $atividade): void {
             if (self::limpezaAberta($retroId) !== null) {
                 return;
             }
             $emUso = self::retrosEmUso();
             if (isset($emUso[$retroId]) || self::operadorEmCarga($operador)) {
-                throw new InvalidArgumentException('Conclua a carga do caminhão antes de começar a limpeza.');
+                throw new InvalidArgumentException('Conclua a carga do caminhão antes de começar a ' . mb_strtolower($atividade, 'UTF-8') . '.');
             }
-            Db::pdo()->prepare('INSERT INTO lavra_limpezas (retroescavadeira_id, operador, inicio) VALUES (?, ?, ?)')
-                ->execute([$retroId, $operador, agora_sql()]);
+            Db::pdo()->prepare('INSERT INTO lavra_limpezas (retroescavadeira_id, operador, atividade, inicio) VALUES (?, ?, ?, ?)')
+                ->execute([$retroId, $operador, $atividade, agora_sql()]);
             self::$limpezas = null;
         });
     }
@@ -602,14 +609,17 @@ final class Lavra
         return null;
     }
 
-    /** O administrativo termina uma limpeza que ficou aberta (pelo Painel). */
-    public static function terminarLimpezaPorId(int $id): bool
+    /** O administrativo termina uma limpeza (ou outra atividade) que ficou aberta, pelo Painel. Devolve qual era. */
+    public static function terminarLimpezaPorId(int $id): ?string
     {
+        $busca = Db::pdo()->prepare('SELECT atividade FROM lavra_limpezas WHERE id = ? AND fim IS NULL');
+        $busca->execute([$id]);
+        $atividade = $busca->fetchColumn();
         $comando = Db::pdo()->prepare('UPDATE lavra_limpezas SET fim = ? WHERE id = ? AND fim IS NULL');
         $comando->execute([agora_sql(), $id]);
         self::$limpezas = null;
 
-        return $comando->rowCount() > 0;
+        return $comando->rowCount() > 0 ? (string) $atividade : null;
     }
 
     /** @return list<array<string, mixed>> as limpezas em andamento, com o nome da escavadeira */

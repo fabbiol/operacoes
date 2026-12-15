@@ -8,7 +8,7 @@ final class Db
      * Versão das mudanças que só este arquivo sabe fazer (as funções garantir*()).
      * TROQUE este valor sempre que criar ou mudar uma garantir*(): é ele que faz a atualização rodar de novo.
      */
-    private const MIGRACOES = '2026-10-empenho';
+    private const MIGRACOES = '2026-12-atividades-lavra';
 
     private static ?PDO $pdo = null;
 
@@ -125,6 +125,7 @@ final class Db
             self::garantirFotosDasPecas($pdo);
             self::garantirPagamentoPrevisto($pdo);
             self::garantirEmpenho($pdo);
+            self::garantirAtividadesDaLavra($pdo);
             // A planilha do estoque entra uma vez, só num estoque ainda vazio.
             Estoque::importarPlanilha($pdo);
 
@@ -618,6 +619,14 @@ final class Db
     {
         if (!in_array('empenho_arquivo', self::colunasDe($pdo, 'fila_carregamentos'), true)) {
             $pdo->exec('ALTER TABLE fila_carregamentos ADD COLUMN empenho_arquivo VARCHAR(80) NULL AFTER nf_previsto');
+        }
+    }
+
+    /** Outras atividades da escavadeira além da limpeza da lavra (abertura de estrada...): o nome dela. */
+    private static function garantirAtividadesDaLavra(PDO $pdo): void
+    {
+        if (!in_array('atividade', self::colunasDe($pdo, 'lavra_limpezas'), true)) {
+            $pdo->exec("ALTER TABLE lavra_limpezas ADD COLUMN atividade VARCHAR(60) NOT NULL DEFAULT 'Limpeza da lavra' AFTER operador");
         }
     }
 

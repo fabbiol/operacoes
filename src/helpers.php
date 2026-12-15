@@ -937,6 +937,15 @@ function unidade_rotulo(string $unidade): string
     return unidades()[$unidade] ?? $unidade;
 }
 
+/** "Retro 1 em abertura de estrada" (ou, sem a máquina, "abertura de estrada"): a escavadeira fora da carga. */
+function atividade_lavra(array $limpeza, bool $comMaquina = true): string
+{
+    $atividade = trim((string) ($limpeza['atividade'] ?? '')) ?: 'Limpeza da lavra';
+    $atividade = mb_strtolower(mb_substr($atividade, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($atividade, 1, null, 'UTF-8');
+
+    return $comMaquina ? (string) ($limpeza['retro_nome'] ?? 'Escavadeira') . ' em ' . $atividade : $atividade;
+}
+
 /**
  * Os outros materiais de uma carga com mais de um (o primeiro é material_nome/quantidade_autorizada da ordem),
  * lidos da coluna outros_materiais que Operacoes::sqlBase traz em JSON. Na nota fracionada, cada material vai numa

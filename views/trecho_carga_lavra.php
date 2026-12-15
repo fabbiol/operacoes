@@ -29,12 +29,13 @@
         <p class="nota">Conclua esta carga antes de pegar outro caminhão.</p>
     <?php endif; ?>
     <?php if (!empty($limpeza)): ?>
+        <?php $atividade = trim((string) ($limpeza['atividade'] ?? '')) ?: 'Limpeza da lavra'; ?>
         <section class="limpeza-lavra ativa">
-            <strong>Limpeza da lavra continua marcada</strong>
-            <p class="meta">Desde <?= e(hora_curta((string) $limpeza['inicio'])) ?>. Depois desta carga, volte à limpeza. Se a limpeza já acabou, toque em Terminar limpeza.</p>
+            <strong><?= e($atividade) ?> continua marcada</strong>
+            <p class="meta">Desde <?= e(hora_curta((string) $limpeza['inicio'])) ?>. Depois desta carga, volte à atividade. Se ela já acabou, toque em Terminar.</p>
             <form method="post" action="<?= e(url('lavra/limpeza/terminar')) ?>">
                 <?= csrf_field() ?>
-                <button type="submit" class="btn secundario">Terminar limpeza</button>
+                <button type="submit" class="btn secundario">Terminar <?= e(function_exists('atividade_lavra') ? atividade_lavra($limpeza, false) : 'limpeza') ?></button>
             </form>
         </section>
     <?php endif; ?>
@@ -50,15 +51,16 @@
     <?php endif; ?>
     <?php if (!empty($retroEscolhida)): ?>
         <?php if (!empty($limpeza)): ?>
+            <?php $atividade = trim((string) ($limpeza['atividade'] ?? '')) ?: 'Limpeza da lavra'; ?>
             <section class="limpeza-lavra ativa">
-                <strong>Limpeza da lavra</strong>
+                <strong><?= e($atividade) ?></strong>
                 <p class="ciclo"><time data-desde="<?= (int) strtotime((string) $limpeza['inicio']) ?>"><?= e(texto_duracao(segundos_entre((string) $limpeza['inicio'], agora_sql()))) ?></time></p>
                 <p class="meta">Desde <?= e(hora_curta((string) $limpeza['inicio'])) ?>. Os caminhões que esperarem na fila agora não pesam no tempo médio.</p>
                 <form method="post" action="<?= e(url('lavra/limpeza/terminar')) ?>">
                     <?= csrf_field() ?>
-                    <button type="submit" class="btn primario">Terminar limpeza</button>
+                    <button type="submit" class="btn primario">Terminar <?= e(function_exists('atividade_lavra') ? atividade_lavra($limpeza, false) : 'limpeza') ?></button>
                 </form>
-                <p class="nota">Pode carregar os caminhões durante a limpeza: o tempo de carga não conta como limpeza. Toque em Terminar limpeza quando a limpeza acabar.</p>
+                <p class="nota">Pode carregar os caminhões durante a atividade: o tempo de carga não conta. Toque em Terminar quando ela acabar.</p>
             </section>
         <?php else: ?>
             <form method="post" action="<?= e(url('lavra/limpeza/iniciar')) ?>" class="limpeza-lavra">
@@ -66,6 +68,25 @@
                 <button type="submit" class="btn secundario">Iniciar limpeza da lavra</button>
                 <p class="nota">Use quando parar de carregar para limpar a lavra. O Painel mostra a limpeza, e a espera dos caminhões nesse tempo não entra no tempo médio.</p>
             </form>
+            <details class="limpeza-lavra outra-atividade">
+                <summary>Outra atividade (abertura de estrada...)</summary>
+                <form method="post" action="<?= e(url('lavra/limpeza/iniciar')) ?>" class="formulario">
+                    <?= csrf_field() ?>
+                    <label class="campo">
+                        <span>Atividade</span>
+                        <select name="atividade">
+                            <option value="Abertura de estrada">Abertura de estrada</option>
+                            <option value="outra">Outra (escreva abaixo)</option>
+                        </select>
+                    </label>
+                    <label class="campo">
+                        <span>Qual atividade? (só para "Outra")</span>
+                        <input type="text" name="outra" maxlength="60" placeholder="Ex.: arrumar a praça do britador">
+                    </label>
+                    <button type="submit" class="btn secundario">Iniciar atividade</button>
+                    <p class="nota">Vale como a limpeza: os motoristas e o Painel veem, e a espera dos caminhões nesse tempo não entra no tempo médio.</p>
+                </form>
+            </details>
         <?php endif; ?>
     <?php endif; ?>
     <?php if (($filaCarga ?? []) === []): ?>

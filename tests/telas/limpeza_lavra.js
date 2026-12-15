@@ -1,5 +1,6 @@
 // Limpeza da lavra: a escavadeira marca o tempo em que está limpando; o tempo não entra na fila nem no ciclo médio,
 // aparece no Painel e no Monitor da TV, e termina pelo botão, pelo administrativo ou ao soltar a máquina.
+// Outra atividade (abertura de estrada, ou uma que o operador escreve) funciona igual.
 const T = require('../lib/teste');
 const { ok, sql, espera, txt, BASE } = T;
 const entrar = (b, usuario, senha, largura = 800) => T.entrar(b, usuario, senha, { largura });
@@ -58,12 +59,12 @@ T.executar(async () => {
   sql("UPDATE ciclos_lavra SET inicio_carga = inicio_carga - INTERVAL 0 MINUTE");
   await adm.goto(BASE + '/lavra/resumo');
   const resumo = await txt(adm);
-  const fila = resumo.match(/Fila (\d+ min)/)?.[1], limpeza = resumo.match(/Limpeza (\d+ min)/)?.[1];
+  const fila = resumo.match(/Fila (\d+ min)/)?.[1], limpeza = resumo.match(/Limpeza e outras (\d+ min)/)?.[1];
   ok(fila === '5 min' && limpeza === '20 min', 'tempo médio: fila 5 min (25 min menos 20 de limpeza) e limpeza 20 min à parte', 'fila ' + fila + ' · limpeza ' + limpeza);
   ok(/não entra na fila nem no ciclo médio/.test(resumo), 'resumo explica que a limpeza não entra na média');
   await adm.goto(BASE + '/painel');
   const painel = await txt(adm);
-  ok(/Limpeza 2\d min/.test(painel) && /Retro 1 em limpeza da lavra/.test(painel), 'Painel: limpeza do dia (sem o tempo de carga) e a limpeza ainda em andamento', (painel.match(/Limpeza \d+ min/) || [''])[0]);
+  ok(/Limpeza e outras 2\d min/.test(painel) && /Retro 1 em limpeza da lavra/.test(painel), 'Painel: limpeza do dia (sem o tempo de carga) e a limpeza ainda em andamento', (painel.match(/Limpeza e outras \d+ min/) || [''])[0]);
   // O administrativo termina pelo Painel.
   await enviar(adm, '.limpeza-aviso button:has-text("Terminar")');
   ok(/Limpeza da lavra terminada/.test(await txt(adm)) && sql("SELECT COUNT(*) FROM lavra_limpezas WHERE fim IS NULL") === '0', 'administrativo termina a limpeza pelo Painel');
@@ -74,6 +75,29 @@ T.executar(async () => {
   await enviar(maria, 'button:has-text("Iniciar limpeza da lavra")');
   await enviar(maria, '.limpeza-lavra.ativa button:has-text("Terminar limpeza")');
   ok(/Limpeza da lavra terminada/.test(await txt(maria)) && sql("SELECT COUNT(*) FROM lavra_limpezas WHERE fim IS NULL") === '0', 'Terminar limpeza');
+
+  // Outra atividade: abertura de estrada, e uma que o operador escreve.
+  await maria.locator('details.outra-atividade summary').click();
+  await enviar(maria, 'details.outra-atividade button:has-text("Iniciar atividade")');
+  ok(/Abertura de estrada começou/.test(await txt(maria)) && sql("SELECT atividade FROM lavra_limpezas WHERE fim IS NULL") === 'Abertura de estrada', 'abertura de estrada começou e ficou gravada');
+  await joao.goto(BASE + '/lavra');
+  ok(/Retro 1 em abertura de estrada/.test(await txt(joao)), 'o motorista vê a escavadeira abrindo estrada');
+  await enviar(maria, '.limpeza-lavra.ativa button:has-text("Terminar abertura de estrada")');
+  ok(/Abertura de estrada terminada/.test(await txt(maria)), 'Terminar abertura de estrada');
+  await maria.locator('details.outra-atividade summary').click();
+  await maria.selectOption('details.outra-atividade select[name=atividade]', 'outra');
+  await enviar(maria, 'details.outra-atividade button:has-text("Iniciar atividade")');
+  ok(/Informe o nome da atividade/.test(await txt(maria)) && sql("SELECT COUNT(*) FROM lavra_limpezas WHERE fim IS NULL") === '0', '"Outra" sem escrever: recusa', (await txt(maria)).slice(0, 200));
+  await maria.locator('details.outra-atividade summary').click();
+  await maria.selectOption('details.outra-atividade select[name=atividade]', 'outra');
+  await maria.fill('details.outra-atividade input[name=outra]', 'Arrumar a praça do britador');
+  await enviar(maria, 'details.outra-atividade button:has-text("Iniciar atividade")');
+  ok(sql("SELECT atividade FROM lavra_limpezas WHERE fim IS NULL") === 'Arrumar a praça do britador', 'a atividade escrita fica gravada');
+  await adm.goto(BASE + '/painel');
+  ok(/Retro 1 em arrumar a praça do britador/.test(await txt(adm)), 'o Painel mostra a atividade escrita');
+  await enviar(adm, '.limpeza-aviso button:has-text("Terminar")');
+  ok(/Arrumar a praça do britador terminada/.test(await txt(adm)) && sql("SELECT COUNT(*) FROM lavra_limpezas WHERE fim IS NULL") === '0', 'o administrativo termina a atividade pelo Painel');
+  await maria.goto(BASE + '/lavra');
   await enviar(maria, 'button:has-text("Iniciar limpeza da lavra")');
   sql('UPDATE horimetros SET lido_em = lido_em - INTERVAL 12 HOUR; UPDATE maquina_posse SET iniciado_em = iniciado_em - INTERVAL 12 HOUR');
   await maria.goto(BASE + '/maquina');

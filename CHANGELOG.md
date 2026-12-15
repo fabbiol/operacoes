@@ -1,5 +1,14 @@
 # O que mudou
 
+## Dezembro de 2026: outras atividades da escavadeira (abertura de estrada...)
+
+- Na tela da escavadeira, na Lavra, embaixo de **Iniciar limpeza da lavra**, entrou **Outra atividade**: **Abertura de estrada** ou **Outra**, em que o operador escreve qual é.
+- Funciona igual à limpeza: os motoristas, o Painel e o Monitor veem o que a escavadeira está fazendo, e a espera dos caminhões nesse tempo não pesa no tempo médio do Pusch. O total do dia aparece como **Limpeza e outras**.
+
+### Ao publicar esta versão
+1. Pode publicar com o turno rodando. O banco ganha sozinho o lugar do nome da atividade; as limpezas antigas continuam como "Limpeza da lavra".
+2. No Easypanel, toque em **Implantar** só na Operações ("operacoes"). O Fin Pro não muda. Os tablets não precisam de app novo.
+
 ## Dezembro de 2026: nota com mais de um material, cada material numa viagem
 
 - Quando a nota tem dois materiais (ou mais) e o caminhão leva **cada material numa viagem**, marque **Carregamento fracionado** junto com os materiais. Antes, o sistema não deixava.
