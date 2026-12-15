@@ -120,7 +120,7 @@
         <h2><a href="<?= e(url('lavra/fila')) ?>">Lavra</a></h2>
         <?php foreach ($limpezas ?? [] as $limpeza): ?>
             <div class="limpeza-aviso">
-                <p><strong><?= e((string) ($limpeza['retro_nome'] ?? 'Escavadeira')) ?> em limpeza da lavra</strong>
+                <p><strong><?= e(function_exists('atividade_lavra') ? atividade_lavra($limpeza) : (string) ($limpeza['retro_nome'] ?? 'Escavadeira') . ' em limpeza da lavra') ?></strong>
                     <span>desde <?= e(hora_curta((string) $limpeza['inicio'])) ?> · <?= e((string) $limpeza['operador']) ?> · <time data-desde="<?= (int) strtotime((string) $limpeza['inicio']) ?>"><?= e(texto_duracao(segundos_entre((string) $limpeza['inicio'], agora_sql()))) ?></time></span></p>
                 <form method="post" action="<?= e(url('lavra/limpezas/' . (int) $limpeza['id'] . '/terminar')) ?>">
                     <?= csrf_field() ?>
@@ -266,13 +266,13 @@
             </div>
             <?php if (($lavraDia['limpeza'] ?? 0) > 0): ?>
                 <div>
-                    <span>Limpeza</span>
+                    <span>Limpeza e outras</span>
                     <strong><?= e(texto_duracao((int) $lavraDia['limpeza'])) ?></strong>
                 </div>
             <?php endif; ?>
         </div>
         <?php if (($lavraDia['limpeza'] ?? 0) > 0): ?>
-            <p class="nota">A espera dos caminhões durante a limpeza da lavra não entra na fila nem no ciclo médio.</p>
+            <p class="nota">A espera dos caminhões durante a limpeza da lavra e as outras atividades da escavadeira (abertura de estrada...) não entra na fila nem no ciclo médio.</p>
         <?php endif; ?>
         <?php if ($lavraDia['caminhao']['grupos'] !== []): ?>
             <p class="recortes">

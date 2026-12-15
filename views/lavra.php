@@ -14,7 +14,7 @@
 
 <div id="fluxo" data-url="<?= e($fluxoUrl) ?>" data-marca="<?= e($fluxoMarca) ?>">
 <?php foreach ($limpezas ?? [] as $limpeza): ?>
-    <p class="limpeza-aviso"><strong><?= e((string) ($limpeza['retro_nome'] ?? 'Escavadeira')) ?> em limpeza da lavra</strong>
+    <p class="limpeza-aviso"><strong><?= e(function_exists('atividade_lavra') ? atividade_lavra($limpeza) : (string) ($limpeza['retro_nome'] ?? 'Escavadeira') . ' em limpeza da lavra') ?></strong>
         <span>desde <?= e(hora_curta((string) $limpeza['inicio'])) ?> · <time data-desde="<?= (int) strtotime((string) $limpeza['inicio']) ?>"><?= e(texto_duracao(segundos_entre((string) $limpeza['inicio'], agora_sql()))) ?></time></span></p>
 <?php endforeach; ?>
 <?php if ($emCiclo === [] && $livres === []): ?>

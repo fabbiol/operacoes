@@ -31,6 +31,7 @@ final class Dashboard
                 'horas' => self::horasLavra($dia),
                 'limpezas' => array_map(static fn (array $limpeza): array => [
                     'retro' => (string) ($limpeza['retro_nome'] ?? 'Escavadeira'),
+                    'texto' => atividade_lavra($limpeza),
                     'operador' => (string) $limpeza['operador'],
                     'desde_ts' => (int) strtotime((string) $limpeza['inicio']),
                 ], Lavra::limpezasAbertas()),

@@ -249,13 +249,13 @@
             var tipo = c.faixa === 'volta' ? 'volta' : (c.faixa === 'ida' ? 'carregado' : 'lavra');
             return '<span class="tv-caminhao tv-cor-' + tipo + (comProblema[c.placa] ? ' tv-problema' : '') + '" data-id="' + c.id + '" style="left:' + item.p.x + '%;top:' + item.p.y + '%">' + esc(c.placa) + '</span>';
         }).join('');
-        // Escavadeira parada para limpar a lavra: explica por que os caminhões esperam na fila.
-        // Uma linha só, mesmo com duas escavadeiras limpando; o tempo é o da limpeza mais antiga.
+        // Escavadeira parada para limpar a lavra (ou abrir estrada...): explica por que os caminhões esperam na fila.
+        // Uma linha só, mesmo com duas escavadeiras fora da carga; o tempo é o da atividade mais antiga.
         var emLimpeza = estado.lavra.limpezas || [];
         var limpezas = '';
         if (emLimpeza.length) {
             var desde = Math.min.apply(null, emLimpeza.map(function (l) { return l.desde_ts; }));
-            limpezas = '<p class="tv-limpeza">' + esc(emLimpeza.map(function (l) { return l.retro; }).join(' e ')) + ' em limpeza da lavra' +
+            limpezas = '<p class="tv-limpeza">' + esc(emLimpeza.map(function (l) { return l.texto || l.retro + ' em limpeza da lavra'; }).join(' · ')) +
                 '<span class="tv-tempo" data-desde="' + desde + '"><b>' + duracao(agoraServidor() - desde) + '</b></span></p>';
         }
         // Escavadeira e caminhão na oficina: em vermelho, na mesma linha do título das máquinas, para não tirar altura

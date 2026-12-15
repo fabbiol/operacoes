@@ -304,10 +304,14 @@ function despachar(string $path, string $method): void
         $retro = retro_escolhida();
         try {
             if ($path === 'lavra/limpeza/iniciar') {
-                Lavra::iniciarLimpeza((int) ($retro['id'] ?? 0), Auth::usuario());
-                flash_set('Limpeza da lavra começou. A espera dos caminhões na fila agora não pesa no tempo médio.');
+                // Sem escolha, é a limpeza da lavra; "outra", a que o operador escreveu.
+                $atividade = (string) ($_POST['atividade'] ?? '') ?: 'Limpeza da lavra';
+                Lavra::iniciarLimpeza((int) ($retro['id'] ?? 0), Auth::usuario(), $atividade === 'outra' ? (string) ($_POST['outra'] ?? '') : $atividade);
+                $aberta = Lavra::limpezaAberta((int) ($retro['id'] ?? 0));
+                flash_set(($aberta['atividade'] ?? 'Limpeza da lavra') . ' começou. A espera dos caminhões na fila agora não pesa no tempo médio.');
             } else {
-                flash_set($retro !== null && Lavra::terminarLimpeza((int) $retro['id']) ? 'Limpeza da lavra terminada.' : 'A limpeza já estava terminada.');
+                $aberta = $retro !== null ? Lavra::limpezaAberta((int) $retro['id']) : null;
+                flash_set($aberta !== null && Lavra::terminarLimpeza((int) $retro['id']) ? $aberta['atividade'] . ' terminada.' : 'A atividade já estava terminada.');
             }
         } catch (InvalidArgumentException $e) {
             flash_set($e->getMessage(), 'erro');
@@ -606,7 +610,8 @@ function despachar(string $path, string $method): void
 
     if (preg_match('#^lavra/limpezas/(\d+)/terminar$#', $path, $m) && $method === 'POST') {
         csrf_check();
-        flash_set(Lavra::terminarLimpezaPorId((int) $m[1]) ? 'Limpeza da lavra terminada.' : 'A limpeza já estava terminada.');
+        $terminada = Lavra::terminarLimpezaPorId((int) $m[1]);
+        flash_set($terminada !== null ? $terminada . ' terminada.' : 'A atividade já estava terminada.');
         redirect('/painel');
     }
 

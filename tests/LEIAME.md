@@ -83,7 +83,7 @@ Para ver o que o `rodar.sh` faz quando o banco não está no ar, aponte para uma
 - `patio` — pátio de ponta a ponta: nota só com data, correção do carregado (fracionado e saldo), observações, avisos no tablet, viagem que volta para Saldo a buscar.
 - `fracionado` — nota em várias viagens: quanto levou em cada uma, saldo, vendido do dia, liberar viagem, encerrar saldo.
 - `aviso_patio` — quadro de aviso no tablet da pá (nova, alterada, cancelada) e som/vibração no app.
-- `limpeza_lavra` — limpeza da lavra: tempo fora da fila e do ciclo, Painel, Monitor, quem pode terminar.
+- `limpeza_lavra` — (também abertura de estrada e outra atividade escrita pelo operador) limpeza da lavra: tempo fora da fila e do ciclo, Painel, Monitor, quem pode terminar.
 - `problema_maquina` — "Como ficou a máquina?" ao soltar, Painel, Manutenção, ficha, resolver, liberar com problema.
 - `lavra_encerrar_horimetro` — encerrar viagem como problema, Oficina, horímetro com ponto de milhar, entrada digitada errada.
 - `varias_formas` — "+ Outra forma de pagamento": soma errada recusada sem perder o digitado, ficha com as formas e correção na ficha depois de carregar.

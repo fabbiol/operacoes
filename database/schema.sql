@@ -262,12 +262,13 @@ CREATE TABLE IF NOT EXISTS horimetro_turnos (
     KEY idx_turno_maquina (tipo, maquina_id, encerrado_em)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Limpeza da lavra: a escavadeira para de carregar para limpar a lavra. O tempo que o caminhão
--- espera na fila por causa dela não entra nas médias de fila e de ciclo.
+-- Limpeza da lavra e outras atividades (abertura de estrada...): a escavadeira para de carregar. O tempo que o
+-- caminhão espera na fila por causa dela não entra nas médias de fila e de ciclo.
 CREATE TABLE IF NOT EXISTS lavra_limpezas (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     retroescavadeira_id INT UNSIGNED NOT NULL,
     operador VARCHAR(120) NOT NULL,
+    atividade VARCHAR(60) NOT NULL DEFAULT 'Limpeza da lavra',
     inicio DATETIME NOT NULL,
     fim DATETIME NULL,
     PRIMARY KEY (id),

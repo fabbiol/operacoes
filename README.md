@@ -251,6 +251,8 @@ Quando a escavadeira para de carregar para limpar a lavra, o operador toca em **
 - os motoristas veem "Retro 1 em limpeza da lavra" na tela dos caminhões;
 - o **Painel** mostra a limpeza em andamento, com quem e desde quando, e o **Monitor da TV** mostra uma faixa amarela na área da lavra.
 
+**Outras atividades**: embaixo do botão da limpeza, toque em **Outra atividade** e escolha **Abertura de estrada** ou **Outra** (escreva qual, por exemplo "arrumar a praça do britador"), e toque em **Iniciar atividade**. Ela funciona igual à limpeza: aparece com o nome dela na tela dos caminhões, no Painel e no Monitor, e a espera dos caminhões nesse tempo também não entra no tempo médio. O total do dia aparece como **Limpeza e outras**.
+
 Durante a limpeza a escavadeira pode carregar os caminhões que chegam: a limpeza continua marcada, e os minutos de carga não contam como limpeza. A limpeza termina no **Terminar limpeza**, ao carregar no pátio com a escavadeira ou ao **soltar** a escavadeira. Limpeza esquecida aberta fecha sozinha no fim do dia em que começou, e o administrativo pode terminá-la pelo botão **Terminar** no Painel. Não dá para começar a limpeza no meio de uma carga.
 
 **Tempo médio do Pusch** (lavra → britador → lavra): a espera do caminhão na fila enquanto a escavadeira que carregou ele estava limpando (e não carregando outro caminhão) sai da fila e do ciclo, e aparece à parte como **Limpeza** em cada viagem. O Painel e os Tempos do dia mostram o total de limpeza do dia. Também ficam fora da média:
