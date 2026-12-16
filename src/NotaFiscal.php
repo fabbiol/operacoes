@@ -172,7 +172,7 @@ final class NotaFiscal
      */
     public static function arquivoEmpenho(array $ordem): ?array
     {
-        return self::documento('empenhos', (string) ($ordem['empenho_arquivo'] ?? ''), (int) ($ordem['id'] ?? 0));
+        return self::arquivoGuardado('empenhos', (string) ($ordem['empenho_arquivo'] ?? ''), (int) ($ordem['id'] ?? 0));
     }
 
     /**
@@ -180,7 +180,7 @@ final class NotaFiscal
      *
      * @return array{caminho: string, tipo: string}|null
      */
-    public static function documento(string $nomePasta, string $relativo, int $id): ?array
+    public static function arquivoGuardado(string $nomePasta, string $relativo, int $id): ?array
     {
         if (!preg_match('#^' . preg_quote($nomePasta, '#') . '/(\d+)\.(pdf|jpg|png|webp)$#', $relativo, $partes) || (int) $partes[1] !== $id) {
             return null;

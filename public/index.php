@@ -448,7 +448,7 @@ function despachar(string $path, string $method): void
             redirect('/cadastros/' . $m[1] . '/' . $m[2] . '#problemas');
         }
         $problema = Problemas::buscar((int) $m[3], $tipo, (int) $m[2]);
-        $arquivo = $problema === null ? null : NotaFiscal::documento('problemas', (string) ($problema['anexo'] ?? ''), (int) $problema['id']);
+        $arquivo = $problema === null ? null : NotaFiscal::arquivoGuardado('problemas', (string) ($problema['anexo'] ?? ''), (int) $problema['id']);
         if ($arquivo === null) {
             http_response_code(404);
             exit;
