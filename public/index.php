@@ -157,6 +157,29 @@ function despachar(string $path, string $method): void
         return;
     }
 
+    if (preg_match('#^estoque/notas(/confirmar|/cancelar|/(\d+)/apagar)?$#', $path, $m) && $method === 'POST') {
+        exigir_admin();
+        csrf_check();
+        $acao = $m[1] ?? '';
+        if ($acao === '') {
+            try {
+                $_SESSION['estoque_notas'] = Estoque::lerNotas($_FILES['xmls'] ?? []);
+            } catch (InvalidArgumentException $e) {
+                flash_set($e->getMessage(), 'erro');
+            }
+        } elseif ($acao === '/confirmar') {
+            $baixadas = Estoque::baixarNotas((array) ($_SESSION['estoque_notas'] ?? []), Auth::usuario());
+            unset($_SESSION['estoque_notas']);
+            flash_set($baixadas === 1 ? '1 nota baixada do estoque.' : $baixadas . ' notas baixadas do estoque.');
+        } elseif ($acao === '/cancelar') {
+            unset($_SESSION['estoque_notas']);
+        } else {
+            Estoque::apagarNota((int) $m[2]);
+            flash_set('Baixa da nota desfeita: o material voltou para a pilha.');
+        }
+        redirect('/estoque#notas');
+    }
+
     if (preg_match('#^estoque/(\d+)/apagar$#', $path, $m) && $method === 'POST') {
         exigir_admin();
         csrf_check();
@@ -1379,6 +1402,8 @@ function tela_estoque(string $method): void
         'materiais' => Estoque::materiais(),
         'pas' => Auth::admin() ? Cadastro::opcoes('pas') : [],
         'lancamentos' => Estoque::recentes(),
+        'notasLidas' => Auth::admin() ? ($_SESSION['estoque_notas'] ?? null) : null,
+        'notasBaixadas' => Auth::admin() ? Estoque::notasBaixadas() : [],
     ]);
 }
 
