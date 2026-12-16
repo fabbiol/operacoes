@@ -2,7 +2,7 @@
 
 ## Dezembro de 2026: baixar do estoque as notas de fora do sistema (XML)
 
-- Na tela do **Estoque**, o administrativo escolhe os XMLs de várias notas de uma vez (até 100), confere a lista e confirma: o material com estoque de cada nota sai da pilha, na data da emissão.
+- Na tela do **Estoque**, o administrativo escolhe os XMLs de várias notas de uma vez (até 300), confere a lista e confirma: o material com estoque de cada nota sai da pilha, na data da emissão.
 - A lista mostra por que uma nota não baixa: repetida, já baixada, já está no sistema como ordem, unidade que não é t nem m³ ou material sem estoque.
 - Em **Notas baixadas**, **Desfazer** devolve o material à pilha.
 
