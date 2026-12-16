@@ -1,6 +1,7 @@
 // Estoque das pilhas: o administrativo marca o material e a concha da pá; o operador da pá lança as conchas
 // com a pá do turno; o total aparece em m³ e toneladas (1,45 t/m³) e o que entrou hoje; só o administrativo
 // lança com data passada, corrige e apaga; motorista não vê o estoque.
+const path = require('path');
 const T = require('../lib/teste');
 const { ok, sql, txt, enviar, BASE } = T;
 T.executar(async () => {
@@ -123,6 +124,26 @@ T.executar(async () => {
   sql(`UPDATE fila_carregamentos SET status='cancelado' WHERE id=${doEstoque}`);
   await adm.goto(BASE + '/estoque');
   ok(/2\.112,00 m³/.test(await txt(adm)), 'carga cancelada não baixa');
+
+  // Notas de fora do sistema: o administrativo lê vários XMLs, confere e baixa.
+  await adm.setInputFiles('#notas input[name="xmls[]"]', [path.join(T.NOTAS, 'nota1.xml'), path.join(T.NOTAS, 'nota2.xml'), path.join(T.NOTAS, 'texto.txt')]);
+  await enviar(adm, '#notas form[action$="/estoque/notas"] button[type=submit]');
+  tela = await txt(adm);
+  ok(/12345[\s\S]*32,50 t · Brita 1[\s\S]*Vai baixar/.test(tela) && /12346[\s\S]*Não baixa: material sem estoque/.test(tela) && /Não baixa: não é o XML/.test(tela), 'a lista mostra o que vai baixar e o motivo das outras', tela.slice(tela.indexOf('Notas de fora'), tela.indexOf('Notas de fora') + 700));
+  ok(/2\.112,00 m³/.test(tela), 'antes de confirmar, nada sai');
+  await T.capturar(adm, 'estoque_notas_conferir', { fullPage: true });
+  await enviar(adm, '#notas form[action$="/confirmar"] button');
+  tela = await txt(adm);
+  ok(/1 nota baixada do estoque/.test(tela) && /2\.089,59 m³/.test(tela) && /3\.029,90 t/.test(tela), 'nota de 32,5 t de Brita 1 baixada: 22,41 m³ a menos', tela.slice(0, 500));
+  ok(sql("SELECT CONCAT(material_id,'|',quantidade,'|',unidade,'|',nf) FROM estoque_saidas") === '1|32.50|t|12345', 'saída gravada com a nota');
+  // A mesma nota de novo não baixa duas vezes.
+  await adm.setInputFiles('#notas input[name="xmls[]"]', [path.join(T.NOTAS, 'nota1.xml')]);
+  await enviar(adm, '#notas form[action$="/estoque/notas"] button[type=submit]');
+  ok(/já foi baixada/.test(await txt(adm)) && await adm.locator('#notas form[action$="/confirmar"]').count() === 0, 'nota já baixada: não baixa de novo');
+  await enviar(adm, '#notas form[action$="/cancelar"] button');
+  // Desfazer devolve à pilha.
+  await enviar(adm, '#notas form[action$="/apagar"] button');
+  ok(/Baixa da nota desfeita/.test(await txt(adm)) && /2\.112,00 m³/.test(await txt(adm)) && sql('SELECT COUNT(*) FROM estoque_saidas') === '0', 'desfazer devolve o material à pilha');
   // Material sem estoque: só "Iniciar carregamento"; forçar Estoque é recusado.
   sql('UPDATE materiais SET estoque=0 WHERE id=1');
   const semEstoque = await novaOrdem('9003');

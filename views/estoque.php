@@ -119,3 +119,78 @@
         </div>
     <?php endif; ?>
 </section>
+
+<?php if (Auth::admin()): ?>
+    <section class="bloco" id="notas">
+        <h2>Notas de fora do sistema (XML)</h2>
+        <?php if (is_array($notasLidas ?? null)): ?>
+            <?php $vaoBaixar = count(array_filter($notasLidas, static fn (array $n): bool => $n['motivo'] === null)); ?>
+            <p class="nota">Confira a lista. Só as notas marcadas <strong>Vai baixar</strong> saem da pilha.</p>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead><tr><th>Nota</th><th>Cliente</th><th>Emissão</th><th>O que sai</th><th>Situação</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($notasLidas as $nota): ?>
+                            <tr>
+                                <td><?= e((string) ($nota['nf'] ?? '—')) ?><small><?= e((string) $nota['arquivo']) ?></small></td>
+                                <td><?= e((string) ($nota['cliente'] ?? '—')) ?></td>
+                                <td><?= !empty($nota['saiu_em']) ? e(date('d/m/Y', (int) strtotime((string) $nota['saiu_em']))) : '—' ?></td>
+                                <td><?php foreach ($nota['itens'] as $item): ?><?= e(formatar_quantidade($item['quantidade']) . ' ' . unidade_rotulo((string) $item['unidade']) . ' · ' . $item['nome']) ?><br><?php endforeach; ?></td>
+                                <td><?= $nota['motivo'] === null ? '<strong>Vai baixar</strong>' : 'Não baixa: ' . e((string) $nota['motivo']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="botoes">
+                <?php if ($vaoBaixar > 0): ?>
+                    <form method="post" action="<?= e(url('estoque/notas/confirmar')) ?>">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn primario">Baixar <?= $vaoBaixar === 1 ? '1 nota' : $vaoBaixar . ' notas' ?> do estoque</button>
+                    </form>
+                <?php endif; ?>
+                <form method="post" action="<?= e(url('estoque/notas/cancelar')) ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn secundario"><?= $vaoBaixar > 0 ? 'Cancelar' : 'Voltar' ?></button>
+                </form>
+            </div>
+        <?php else: ?>
+            <p class="nota">Para notas que não passaram pelo sistema: escolha os XMLs (vários de uma vez, até <?= Estoque::NOTAS_POR_VEZ ?>), confira a lista e confirme. O material com estoque de cada nota sai da pilha na data da emissão.</p>
+            <form method="post" action="<?= e(url('estoque/notas')) ?>" class="formulario" enctype="multipart/form-data">
+                <?= csrf_field() ?>
+                <label class="campo">
+                    <span>XMLs das notas</span>
+                    <input type="file" name="xmls[]" accept=".xml,text/xml,application/xml" multiple required>
+                </label>
+                <div class="botoes">
+                    <button type="submit" class="btn primario">Ler as notas</button>
+                </div>
+            </form>
+        <?php endif; ?>
+        <?php if (($notasBaixadas ?? []) !== []): ?>
+            <h3>Notas baixadas</h3>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead><tr><th>Emissão</th><th>Nota</th><th>Material</th><th>Quantidade</th><th>m³</th><th></th></tr></thead>
+                    <tbody>
+                        <?php foreach ($notasBaixadas as $saida): ?>
+                            <tr>
+                                <td><?= e(date('d/m/Y', (int) strtotime((string) $saida['saiu_em']))) ?></td>
+                                <td><?= e((string) ($saida['nf'] ?? '—')) ?><?php if (!empty($saida['cliente'])): ?><small><?= e((string) $saida['cliente']) ?></small><?php endif; ?></td>
+                                <td><?= e((string) $saida['material_nome']) ?></td>
+                                <td class="numero"><?= e(formatar_quantidade($saida['quantidade']) . ' ' . unidade_rotulo((string) $saida['unidade'])) ?></td>
+                                <td class="numero"><?= e(formatar_quantidade($saida['m3'])) ?></td>
+                                <td>
+                                    <form method="post" action="<?= e(url('estoque/notas/' . (int) $saida['id'] . '/apagar')) ?>">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn secundario">Desfazer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>

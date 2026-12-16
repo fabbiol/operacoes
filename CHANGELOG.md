@@ -1,5 +1,15 @@
 # O que mudou
 
+## Dezembro de 2026: baixar do estoque as notas de fora do sistema (XML)
+
+- Na tela do **Estoque**, o administrativo escolhe os XMLs de várias notas de uma vez (até 100), confere a lista e confirma: o material com estoque de cada nota sai da pilha, na data da emissão.
+- A lista mostra por que uma nota não baixa: repetida, já baixada, já está no sistema como ordem, unidade que não é t nem m³ ou material sem estoque.
+- Em **Notas baixadas**, **Desfazer** devolve o material à pilha.
+
+### Ao publicar esta versão
+1. Pode publicar com o turno rodando. O banco ganha sozinho a lista das notas baixadas.
+2. No Easypanel, toque em **Implantar** só na Operações ("operacoes"). O Fin Pro não muda. Os tablets não precisam de app novo.
+
 ## Dezembro de 2026: carga do Estoque ou da Bica
 
 - Ao iniciar a carga de um material com estoque (Brita 01, Pedrisco...), o operador escolhe **Iniciar na Bica** ou **Iniciar no Estoque**, no pátio ou na tela de iniciar.

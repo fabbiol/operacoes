@@ -46,6 +46,25 @@ CREATE TABLE IF NOT EXISTS pas_carregadeiras (
 
 -- Material que a pá colocou na pilha do estoque, contado em conchas.
 -- A concha fica gravada como era no lançamento: mudar a concha da pá depois não altera o que já entrou.
+-- Saída da pilha por nota de fora do sistema (XML lido na tela do Estoque): uma linha por material da nota.
+-- A mesma nota (chave) não baixa duas vezes o mesmo material.
+CREATE TABLE IF NOT EXISTS estoque_saidas (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    material_id INT UNSIGNED NOT NULL,
+    quantidade DECIMAL(12,2) NOT NULL,
+    unidade ENUM('t', 'm3') NOT NULL,
+    nf VARCHAR(20) NULL,
+    nf_chave CHAR(44) NOT NULL,
+    cliente VARCHAR(160) NULL,
+    saiu_em DATETIME NOT NULL,
+    usuario VARCHAR(40) NOT NULL,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uniq_saida_nota (nf_chave, material_id),
+    KEY idx_saida_material (material_id, saiu_em),
+    CONSTRAINT fk_saida_material FOREIGN KEY (material_id) REFERENCES materiais (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS estoque_entradas (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     material_id INT UNSIGNED NOT NULL,

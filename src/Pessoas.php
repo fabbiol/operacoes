@@ -427,6 +427,7 @@ final class Pessoas
             'britagens' => ['usuario', 'terminado_por'],
             'britagem_problemas' => ['usuario', 'resolvido_por'],
             'estoque_entradas' => ['usuario'],
+            'estoque_saidas' => ['usuario'],
             'pecas_pedidos' => ['pedido_por', 'confirmado_com', 'trocado_por'],
             'maquina_oficina' => ['entrada_por', 'saida_por'],
         ];
