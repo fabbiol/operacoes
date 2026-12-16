@@ -34,8 +34,10 @@ final class Estoque
             $saiu = $saidas[(int) $linha['id']] ?? ['m3' => 0.0, 'm3_hoje' => 0.0];
             $linha['m3_saiu_hoje'] = round($saiu['m3_hoje'], 2);
             $linha['t_saiu_hoje'] = self::toneladas($saiu['m3_hoje']);
-            $linha['m3'] = round((float) $linha['m3'] - $saiu['m3'], 2);
-            $linha['t'] = self::toneladas($linha['m3']);
+            // As toneladas saem do volume sem arredondar: 3.062,40 t - 32,5 t dá 3.029,90 t, não 3.029,91.
+            $m3 = (float) $linha['m3'] - $saiu['m3'];
+            $linha['m3'] = round($m3, 2);
+            $linha['t'] = self::toneladas($m3);
             $linha['t_hoje'] = self::toneladas($linha['m3_hoje']);
             $saldos[] = $linha;
         }
