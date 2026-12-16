@@ -105,7 +105,7 @@ Para ver o que o `rodar.sh` faz quando o banco não está no ar, aponte para uma
 - `oficina` — máquina com alguém não vai para a oficina; na oficina, some da escolha de máquina e o servidor recusa assumir e iniciar carga com ela; Monitor e Manutenção mostram; liberar exige o que foi feito, grava a ordem de serviço com o custo e resolve o problema ligado; disponibilidade do mês; 403 para o operador.
 - `pecas` — peças da máquina (até 5 fotos por peça, apagar uma foto, mais de 5 é recusado), pedido ao Compras confirmado com o operador, mensagem do WhatsApp, página pública sem login (e 404 sem código válido), 403 para o operador, trocado com horímetro e última troca, cópia do item no pedido.
 - `previsao` — a Manutenção e a ficha mostram "vence por volta de <dia>, <dd/mm>" na máquina com turnos, e nada na máquina sem turno.
-- `estoque` — estoque das pilhas: concha da pá, lançamento do operador, saldo da planilha, correção e exclusão.
+- `estoque` — estoque das pilhas: concha da pá, lançamento do operador, saldo da planilha, correção e exclusão; carga iniciada na Bica ou no Estoque (só a do Estoque baixa; cancelada volta; material sem estoque recusa).
 - `som_aviso` — som do aviso sem AudioContext (não precisa de servidor).
 - `app_android` — página /app, faixa "Baixar o app" no Chrome do tablet autorizado, e o pedido de tela acesa ao Android dentro do app.
 - `app_tablet` — serviço do app no Chrome (manifesto), tela sempre acesa onde há máquina, tela "Sem conexão" sem sinal ou com o servidor fora, volta sozinha. Derruba e religa o servidor do ambiente.

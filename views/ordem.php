@@ -40,6 +40,9 @@
     <?php endif; ?>
     <div><dt><?= (int) ($ordem['retroescavadeira_id'] ?? 0) > 0 ? 'Escavadeira hidráulica' : 'Pá carregadeira' ?></dt><dd><?= e($ordem['pa_nome'] ?: 'Escolhida ao iniciar') ?></dd></div>
     <div><dt>Operador</dt><dd><?= e($ordem['operador'] ?: '—') ?></dd></div>
+    <?php if (!empty($ordem['origem'])): ?>
+        <div><dt>Carregado</dt><dd><?= $ordem['origem'] === 'estoque' ? 'No Estoque (sai da pilha)' : 'Na Bica' ?></dd></div>
+    <?php endif; ?>
 </dl>
 
 <ol class="linha-tempo">

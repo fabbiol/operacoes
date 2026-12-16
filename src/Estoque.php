@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Estoque das pilhas (Brita 01, Pedrisco...). Só entra material: a pá conta as conchas que colocou na pilha.
- * Os caminhões dos clientes carregam direto da bica, então nada sai daqui.
+ * Estoque das pilhas (Brita 01, Pedrisco...). Entra material pelas conchas que a pá colocou na pilha e sai pela
+ * carga do cliente iniciada "no Estoque": a quantidade da nota (ou da viagem, no fracionado), em m³ pela densidade.
  */
 final class Estoque
 {
@@ -27,14 +27,56 @@ final class Estoque
         );
         $hoje = date('Y-m-d 00:00:00');
         $comando->execute([$hoje, $hoje]);
+        $saidas = self::saidas($hoje);
         $saldos = [];
         foreach ($comando->fetchAll() as $linha) {
+            $saiu = $saidas[(int) $linha['id']] ?? ['m3' => 0.0, 'm3_hoje' => 0.0];
+            $linha['m3_saiu_hoje'] = round($saiu['m3_hoje'], 2);
+            $linha['t_saiu_hoje'] = self::toneladas($saiu['m3_hoje']);
+            $linha['m3'] = round((float) $linha['m3'] - $saiu['m3'], 2);
             $linha['t'] = self::toneladas($linha['m3']);
             $linha['t_hoje'] = self::toneladas($linha['m3_hoje']);
             $saldos[] = $linha;
         }
 
         return $saldos;
+    }
+
+    /**
+     * O que saiu da pilha por material, em m³: as cargas iniciadas no Estoque que já saíram (finalizadas ou
+     * concluídas). Viagem do fracionado conta o que levou; carga com vários materiais conta cada um.
+     * Carga em unidades (un) não tem volume e não baixa.
+     *
+     * @return array<int, array{m3: float, m3_hoje: float}>
+     */
+    private static function saidas(string $hoje): array
+    {
+        $comando = Db::pdo()->prepare(
+            "SELECT s.material_id, s.unidade, SUM(s.quantidade) AS quantidade,
+                    SUM(CASE WHEN s.saiu_em >= ? THEN s.quantidade ELSE 0 END) AS quantidade_hoje
+             FROM (
+                SELECT f.material_id, f.unidade, COALESCE(f.quantidade_carregada, f.quantidade_autorizada) AS quantidade, f.fim_carregamento AS saiu_em
+                FROM fila_carregamentos f
+                WHERE f.origem = 'estoque' AND f.status IN ('aguardando_conferencia', 'concluido')
+                UNION ALL
+                SELECT om.material_id, f.unidade, om.quantidade, f.fim_carregamento
+                FROM ordem_materiais om JOIN fila_carregamentos f ON f.id = om.ordem_id
+                WHERE f.origem = 'estoque' AND f.fracionado = 0 AND f.status IN ('aguardando_conferencia', 'concluido')
+             ) s
+             WHERE s.unidade IN ('t', 'm3')
+             GROUP BY s.material_id, s.unidade"
+        );
+        $comando->execute([$hoje]);
+        $saidas = [];
+        foreach ($comando->fetchAll() as $linha) {
+            $paraM3 = $linha['unidade'] === 't' ? 1 / densidade_brita() : 1.0;
+            $id = (int) $linha['material_id'];
+            $saidas[$id] ??= ['m3' => 0.0, 'm3_hoje' => 0.0];
+            $saidas[$id]['m3'] += (float) $linha['quantidade'] * $paraM3;
+            $saidas[$id]['m3_hoje'] += (float) $linha['quantidade_hoje'] * $paraM3;
+        }
+
+        return $saidas;
     }
 
     /** Materiais que o operador pode escolher ao lançar. */

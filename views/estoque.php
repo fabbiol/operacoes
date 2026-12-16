@@ -7,7 +7,7 @@
         <a class="btn secundario" href="<?= e(url('patio')) ?>">Voltar ao pátio</a>
     <?php endif; ?>
 </section>
-<p class="nota ajuda">Conta só o que entra na pilha, pelas conchas da pá. Densidade de <?= e(formatar_quantidade(densidade_brita())) ?> t/m³.</p>
+<p class="nota ajuda">Entra pelas conchas da pá e sai pelas cargas iniciadas <strong>no Estoque</strong> (a quantidade da nota). Densidade de <?= e(formatar_quantidade(densidade_brita())) ?> t/m³.</p>
 
 <?php if ($saldos === []): ?>
     <p class="vazio">Nenhum material marcado com estoque. O administrativo marca em Cadastros › Materiais.</p>
@@ -17,14 +17,14 @@
             <article class="cartao destaque">
                 <header>
                     <strong><?= e($saldo['nome']) ?></strong>
-                    <span class="selo"><?= (int) $saldo['conchas'] ?> conchas</span>
+                    <span class="selo"><?= (int) $saldo['conchas'] ?> conchas colocadas</span>
                 </header>
                 <div class="tempos tempos-ciclo">
                     <div><span>Na pilha</span><strong><?= e(formatar_quantidade($saldo['m3'])) ?> m³</strong></div>
                     <div><span>Toneladas</span><strong><?= e(formatar_quantidade($saldo['t'])) ?> t</strong></div>
-                    <div><span>Hoje</span><strong><?= e(formatar_quantidade($saldo['m3_hoje'])) ?> m³</strong></div>
+                    <div><span>Entrou hoje</span><strong><?= e(formatar_quantidade($saldo['m3_hoje'])) ?> m³</strong></div>
                 </div>
-                <p class="meta">Hoje: <?= (int) $saldo['conchas_hoje'] ?> conchas · <?= e(formatar_quantidade($saldo['t_hoje'])) ?> t</p>
+                <p class="meta">Hoje: entraram <?= (int) $saldo['conchas_hoje'] ?> conchas · <?= e(formatar_quantidade($saldo['t_hoje'])) ?> t<?php if (($saldo['m3_saiu_hoje'] ?? 0) > 0): ?> · saíram <?= e(formatar_quantidade($saldo['m3_saiu_hoje'])) ?> m³ · <?= e(formatar_quantidade($saldo['t_saiu_hoje'])) ?> t<?php endif; ?></p>
             </article>
         <?php endforeach; ?>
     </div>

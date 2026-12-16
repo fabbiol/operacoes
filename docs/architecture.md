@@ -28,7 +28,7 @@ src/               classes de domínio, uma por assunto
   Problemas.php    problemas das máquinas
   Pecas.php        peças das máquinas (até 5 fotos em peca_fotos) e pedidos ao Compras (mensagem do WhatsApp, página pública /compras/<código>)
   Oficina.php      máquina na oficina (bloqueia assumir e começar trabalho), ordem de serviço e disponibilidade do mês
-  Estoque.php      estoque das pilhas (conchas lançadas pela pá)
+  Estoque.php      estoque das pilhas (entra: conchas lançadas pela pá; sai: cargas com origem 'estoque')
   Britador.php     britador secundário: britagens e problemas
   NotaFiscal.php   leitura da NF-e (XML e PDF), o PDF guardado com a ordem (storage/notas/) e o empenho (storage/empenhos/); guardarDocumento/arquivoGuardado servem também aos anexos dos problemas
   FinPro.php       envio das notas Pix, Transferência e Dinheiro ao Fin Pro (fila finpro_envios, cURL com prazo de 8 s)

@@ -14,10 +14,7 @@
             <p class="meta"><?= e((string) $retroPatio['detalhe']) ?></p>
         <?php endif; ?>
         <?php require __DIR__ . '/trecho_operador.php'; ?>
-        <div class="botoes">
-            <button type="submit" class="btn primario">Iniciar carregamento</button>
-            <a class="btn secundario" href="<?= e(url('patio')) ?>">Voltar</a>
-        </div>
+        <?php require __DIR__ . '/trecho_iniciar_botoes.php'; ?>
     </form>
 <?php elseif ($paFixa === false): ?>
     <p class="aviso erro"><?= !empty($semPa)
@@ -34,10 +31,7 @@
             <p class="meta"><?= e((string) $paFixa['detalhe']) ?></p>
         <?php endif; ?>
         <?php require __DIR__ . '/trecho_operador.php'; ?>
-        <div class="botoes">
-            <button type="submit" class="btn primario">Iniciar carregamento</button>
-            <a class="btn secundario" href="<?= e(url('patio')) ?>">Voltar</a>
-        </div>
+        <?php require __DIR__ . '/trecho_iniciar_botoes.php'; ?>
     </form>
 <?php elseif ($pas === [] && ($retros ?? []) !== []): ?>
     <form method="post" action="<?= e(url('carregamentos/' . $ordem['id'] . '/iniciar')) ?>" class="formulario">
@@ -72,10 +66,7 @@
             <?php endforeach; ?>
         </fieldset>
         <?php require __DIR__ . '/trecho_operador.php'; ?>
-        <div class="botoes">
-            <button type="submit" class="btn primario">Iniciar carregamento</button>
-            <a class="btn secundario" href="<?= e(url('patio')) ?>">Voltar</a>
-        </div>
+        <?php require __DIR__ . '/trecho_iniciar_botoes.php'; ?>
     </form>
 <?php elseif ($pas === []): ?>
     <p class="aviso erro">Nenhuma pá carregadeira ativa. O administrativo precisa cadastrar a máquina.</p>
@@ -119,9 +110,6 @@
             <?php endforeach; ?>
         </fieldset>
         <?php require __DIR__ . '/trecho_operador.php'; ?>
-        <div class="botoes">
-            <button type="submit" class="btn primario">Iniciar carregamento</button>
-            <a class="btn secundario" href="<?= e(url('patio')) ?>">Voltar</a>
-        </div>
+        <?php require __DIR__ . '/trecho_iniciar_botoes.php'; ?>
     </form>
 <?php endif; ?>

@@ -234,11 +234,12 @@ No app da Próspera (versão 1.1) o som e a vibração são do próprio Android.
 
 ## Estoque das pilhas
 
-O estoque de Brita 01, Pedrisco e outros materiais da pilha é contado pelas conchas da pá. Ele só soma o que entra: os caminhões dos clientes carregam na bica.
+O estoque de Brita 01, Pedrisco e outros materiais da pilha soma o que entra pelas conchas da pá e tira o que sai nas cargas dos clientes iniciadas **no Estoque**.
 
 - **Preparar** (administrativo, uma vez): em **Cadastros › Pás carregadeiras**, preencha a **Concha** de cada pá em m³ (a 656 pega 3,3 m³). Em **Cadastros › Materiais**, marque **Tem estoque** nos materiais da pilha.
 - **Lançar** (operador da pá): no pátio, toque em **Estoque**. Escolha o material, digite quantas conchas colocou e toque em **Lançar no estoque**. Vale a pá do turno e a hora do lançamento.
-- **O que aparece**: para cada material, o total na pilha em m³, toneladas (1,45 t/m³) e conchas, o que entrou hoje e os últimos lançamentos com quem lançou.
+- **Carga do cliente** (operador da pá): ao iniciar uma carga de material com estoque, toque em **Iniciar na Bica** ou **Iniciar no Estoque**. Quando a carga do Estoque é finalizada, a quantidade da nota (ou da viagem, no fracionado) sai da pilha sozinha; nota em toneladas vira m³ pela densidade. Material sem estoque mostra só **Iniciar carregamento** (sai da bica). Carga cancelada depois de sair volta para a pilha. A ficha da ordem mostra de onde a carga saiu.
+- **O que aparece**: para cada material, o total na pilha em m³ e toneladas (1,45 t/m³), as conchas colocadas, o que entrou e o que saiu hoje e os últimos lançamentos com quem lançou.
 - **Corrigir** (só o administrativo): no menu **Estoque**, toque em **Corrigir** no lançamento errado para mudar o material, as conchas ou a data, ou apagar. O administrativo também lança com data passada, escolhendo a pá. O operador que errou avisa o administrativo.
 - A planilha antiga (de "até 05/10" a 21/10) entrou sozinha no estoque, dia por dia, com o usuário "Planilha".
 - Cada lançamento guarda a concha da pá naquela hora. Mudar a concha no cadastro depois não altera o que já entrou.

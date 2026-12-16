@@ -92,6 +92,8 @@ CREATE TABLE IF NOT EXISTS fila_carregamentos (
     pa_carregadeira_id INT UNSIGNED NULL,
     retroescavadeira_id INT UNSIGNED NULL,
     operador VARCHAR(120) NULL,
+    -- De onde a carga saiu, escolhido ao iniciar: bica (direto do britador) ou estoque (a pilha; baixa no Estoque).
+    origem ENUM('bica', 'estoque') NULL,
     status ENUM(
         'aguardando_autorizacao',
         'liberado',

@@ -8,7 +8,7 @@ final class Db
      * Versão das mudanças que só este arquivo sabe fazer (as funções garantir*()).
      * TROQUE este valor sempre que criar ou mudar uma garantir*(): é ele que faz a atualização rodar de novo.
      */
-    private const MIGRACOES = '2026-12-anexo-problemas';
+    private const MIGRACOES = '2026-12-origem-carga';
 
     private static ?PDO $pdo = null;
 
@@ -127,6 +127,7 @@ final class Db
             self::garantirEmpenho($pdo);
             self::garantirAtividadesDaLavra($pdo);
             self::garantirAnexoDosProblemas($pdo);
+            self::garantirOrigemDaCarga($pdo);
             // A planilha do estoque entra uma vez, só num estoque ainda vazio.
             Estoque::importarPlanilha($pdo);
 
@@ -620,6 +621,14 @@ final class Db
     {
         if (!in_array('empenho_arquivo', self::colunasDe($pdo, 'fila_carregamentos'), true)) {
             $pdo->exec('ALTER TABLE fila_carregamentos ADD COLUMN empenho_arquivo VARCHAR(80) NULL AFTER nf_previsto');
+        }
+    }
+
+    /** De onde a carga saiu (bica ou estoque), escolhido ao iniciar; as cargas antigas ficam sem (contam como bica). */
+    private static function garantirOrigemDaCarga(PDO $pdo): void
+    {
+        if (!in_array('origem', self::colunasDe($pdo, 'fila_carregamentos'), true)) {
+            $pdo->exec("ALTER TABLE fila_carregamentos ADD COLUMN origem ENUM('bica', 'estoque') NULL AFTER operador");
         }
     }
 
