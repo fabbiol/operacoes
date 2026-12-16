@@ -1445,7 +1445,7 @@ function tela_iniciar(int $id, string $method): void
             $retroId = $retroPatio !== null
                 ? (int) $retroPatio['id']
                 : (int) ($_POST['retroescavadeira_id'] ?? 0);
-            Operacoes::iniciarComRetro($id, $retroId, $operador);
+            Operacoes::iniciarComRetro($id, $retroId, $operador, (string) ($_POST['origem'] ?? 'bica'));
             flash_set('Carregamento iniciado.');
             redirect('/patio');
         } catch (InvalidArgumentException $e) {
@@ -1455,7 +1455,7 @@ function tela_iniciar(int $id, string $method): void
     } elseif ($method === 'POST' && $paFixa !== false) {
         csrf_check();
         try {
-            Operacoes::iniciar($id, $paId, $operador);
+            Operacoes::iniciar($id, $paId, $operador, (string) ($_POST['origem'] ?? 'bica'));
             flash_set('Carregamento iniciado.');
             redirect('/patio');
         } catch (InvalidArgumentException $e) {

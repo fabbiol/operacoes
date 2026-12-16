@@ -1,5 +1,16 @@
 # O que mudou
 
+## Dezembro de 2026: carga do Estoque ou da Bica
+
+- Ao iniciar a carga de um material com estoque (Brita 01, Pedrisco...), o operador escolhe **Iniciar na Bica** ou **Iniciar no Estoque**, no pátio ou na tela de iniciar.
+- A carga do Estoque, quando finalizada, sai da pilha sozinha: a quantidade da nota (ou da viagem, no fracionado). Nota em toneladas vira m³ pela densidade de 1,45 t/m³.
+- O Estoque mostra o que entrou e o que saiu hoje. A ficha da ordem mostra de onde a carga saiu. Carga cancelada depois de sair volta para a pilha.
+- Material sem estoque continua com o botão **Iniciar carregamento** (sai da bica).
+
+### Ao publicar esta versão
+1. Pode publicar com o turno rodando. O banco ganha sozinho o lugar da origem da carga; as cargas antigas contam como bica e não mexem no estoque.
+2. No Easypanel, toque em **Implantar** só na Operações ("operacoes"). O Fin Pro não muda. Os tablets não precisam de app novo.
+
 ## Dezembro de 2026: anexo nos problemas das máquinas
 
 - Na ficha da máquina, em **Registrar problema**, entrou o campo **Anexo (opcional)**: o PDF ou a foto da NF ou de uma anotação. O texto do problema continua como antes.

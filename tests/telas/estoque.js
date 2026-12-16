@@ -56,7 +56,7 @@ T.executar(async () => {
   await enviar(adm, 'form.formulario button[type=submit]');
   let tela = await txt(adm);
   ok(/2\.151,60 m³/.test(tela) && /3\.119,82 t/.test(tela) && /652 conchas/.test(tela), 'total: 652 conchas = 2.151,60 m³ = 3.119,82 t', tela.slice(0, 400));
-  ok(/Hoje\s*39,60 m³/.test(tela), 'hoje continua 39,60 m³ (o saldo foi ontem)', tela.slice(0, 400));
+  ok(/Entrou hoje\s*39,60 m³/.test(tela), 'hoje continua 39,60 m³ (o saldo foi ontem)', tela.slice(0, 400));
 
   // Data no futuro é recusada.
   await adm.check('input[name=material_id][value="1"]', { force: true });
@@ -81,5 +81,55 @@ T.executar(async () => {
   tela = await txt(adm);
   ok(sql('SELECT COUNT(*) FROM estoque_entradas') === '1' && /2\.112,00 m³/.test(tela) && /3\.062,40 t/.test(tela), 'apagado: fica o saldo da planilha, 2.112,00 m³ = 3.062,40 t', tela.slice(0, 400));
   await T.capturar(adm, 'estoque_admin', { fullPage: true });
+
+  // Carga do cliente: a operadora escolhe Bica ou Estoque ao iniciar; só a do Estoque baixa da pilha.
+  const F = 'form[action$="/ordens/nova"]';
+  const novaOrdem = async (nf) => {
+    await adm.goto(BASE + '/ordens/nova');
+    await adm.fill(F + ' [name=cliente]', 'Cliente ' + nf);
+    await adm.fill(F + ' [name=pedido]', 'P-' + nf);
+    await adm.fill(F + ' [name=nf]', nf);
+    await adm.fill(F + ' [name=nf_valor]', '100,00');
+    await adm.selectOption(F + ' select[name=material_id]', '1');
+    await adm.fill(F + ' [name=quantidade_autorizada]', '10');
+    await adm.selectOption(F + ' select[name=unidade]', 't');
+    await adm.selectOption(F + ' [name=nf_pagamento]', 'pix');
+    await adm.check(F + ' [name=liberar]');
+    await enviar(adm, F + ' button[type=submit]');
+    return sql(`SELECT id FROM fila_carregamentos WHERE nf='${nf}'`);
+  };
+  const carregar = async (id, origem) => {
+    await maria.goto(BASE + `/carregamentos/${id}/iniciar`);
+    await enviar(maria, `form[action$="/carregamentos/${id}/iniciar"] button[name=origem][value=${origem}]`);
+    await maria.goto(BASE + `/carregamentos/${id}/finalizar`);
+    await enviar(maria, `form[action$="/carregamentos/${id}/finalizar"] button[type=submit]`);
+  };
+  const daBica = await novaOrdem('9001');
+  await maria.goto(BASE + `/carregamentos/${daBica}/iniciar`);
+  ok(await maria.locator('button:has-text("Iniciar na Bica")').count() === 1 && await maria.locator('button:has-text("Iniciar no Estoque")').count() === 1, 'material com estoque: Iniciar na Bica ou no Estoque');
+  await T.capturar(maria, 'estoque_iniciar', { fullPage: true });
+  await carregar(daBica, 'bica');
+  ok(sql(`SELECT CONCAT(origem,'|',status) FROM fila_carregamentos WHERE id=${daBica}`) === 'bica|aguardando_conferencia', 'carga da Bica gravada');
+  await adm.goto(BASE + '/estoque');
+  ok(/2\.112,00 m³/.test(await txt(adm)), 'carga da Bica não mexe no estoque');
+  const doEstoque = await novaOrdem('9002');
+  await carregar(doEstoque, 'estoque');
+  await adm.goto(BASE + '/estoque');
+  tela = await txt(adm);
+  ok(/2\.105,10 m³/.test(tela) && /3\.052,40 t/.test(tela) && /saíram 6,90 m³ · 10,00 t/.test(tela), 'carga de 10 t do Estoque: a pilha cai 6,90 m³ (10 t)', tela.slice(0, 500));
+  await adm.goto(BASE + '/ordens/' + doEstoque);
+  ok(/Carregado\s*No Estoque/.test(await txt(adm)), 'a ficha da ordem mostra que saiu do Estoque');
+  // Cancelada depois de sair, a carga volta para a pilha.
+  sql(`UPDATE fila_carregamentos SET status='cancelado' WHERE id=${doEstoque}`);
+  await adm.goto(BASE + '/estoque');
+  ok(/2\.112,00 m³/.test(await txt(adm)), 'carga cancelada não baixa');
+  // Material sem estoque: só "Iniciar carregamento"; forçar Estoque é recusado.
+  sql('UPDATE materiais SET estoque=0 WHERE id=1');
+  const semEstoque = await novaOrdem('9003');
+  await maria.goto(BASE + `/carregamentos/${semEstoque}/iniciar`);
+  ok(await maria.locator('button:has-text("Iniciar no Estoque")').count() === 0 && await maria.locator('button:has-text("Iniciar carregamento")').count() === 1, 'material sem estoque: só Iniciar carregamento');
+  await maria.$eval(`form[action$="/carregamentos/${semEstoque}/iniciar"] button[name=origem]`, (b) => { b.value = 'estoque'; });
+  await enviar(maria, `form[action$="/carregamentos/${semEstoque}/iniciar"] button[name=origem]`);
+  ok(/Esse material não tem estoque/.test(await txt(maria)) && sql(`SELECT status FROM fila_carregamentos WHERE id=${semEstoque}`) === 'liberado', 'Estoque forçado em material sem estoque é recusado');
   T.resumo();
 });

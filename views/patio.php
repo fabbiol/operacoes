@@ -70,6 +70,9 @@
                         if ($ordem['status'] === 'carregando' && $ordem['operador']) {
                             $legenda .= ' · ' . $ordem['operador'];
                         }
+                        if ($ordem['status'] === 'carregando' && ($ordem['origem'] ?? '') === 'estoque') {
+                            $legenda .= ' · no Estoque';
+                        }
                         $destaque = false;
                         require __DIR__ . '/trecho_quem.php';
                     ?></p>
@@ -83,7 +86,7 @@
                 <?php elseif (!empty($umToque)): ?>
                     <form method="post" action="<?= e(url('carregamentos/' . $ordem['id'] . '/iniciar')) ?>">
                         <?= csrf_field() ?>
-                        <button type="submit" class="btn primario">Iniciar carregamento</button>
+                        <?php $semVoltar = true; require __DIR__ . '/trecho_iniciar_botoes.php'; ?>
                     </form>
                 <?php else: ?>
                     <a class="btn primario" href="<?= e(url('carregamentos/' . $ordem['id'] . '/iniciar')) ?>">Iniciar carregamento</a>

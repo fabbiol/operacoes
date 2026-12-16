@@ -548,22 +548,37 @@ final class Operacoes
             ->execute([$valor, (int) $principal['id']]);
     }
 
-    public static function iniciar(int $id, int $paId, string $operador): void
+    /** $origem: 'bica' ou 'estoque' (a pilha; só para material com estoque). */
+    public static function iniciar(int $id, int $paId, string $operador, string $origem = 'bica'): void
     {
-        Db::comTrava('inicio_carga', static fn () => self::iniciarSemCorrida($id, $paId, $operador));
+        Db::comTrava('inicio_carga', static fn () => self::iniciarSemCorrida($id, $paId, $operador, $origem));
     }
 
-    public static function iniciarComRetro(int $id, int $retroId, string $operador): void
+    public static function iniciarComRetro(int $id, int $retroId, string $operador, string $origem = 'bica'): void
     {
-        Db::comTrava('inicio_carga', static fn () => self::iniciarComRetroSemCorrida($id, $retroId, $operador));
+        Db::comTrava('inicio_carga', static fn () => self::iniciarComRetroSemCorrida($id, $retroId, $operador, $origem));
     }
 
-    private static function iniciarSemCorrida(int $id, int $paId, string $operador): void
+    /** A origem da carga conferida: estoque só para material marcado com estoque. */
+    private static function origem(string $origem, array $ordem): string
+    {
+        if (!in_array($origem, ['bica', 'estoque'], true)) {
+            throw new InvalidArgumentException('Escolha se a carga sai da Bica ou do Estoque.');
+        }
+        if ($origem === 'estoque' && (int) ($ordem['material_estoque'] ?? 0) !== 1) {
+            throw new InvalidArgumentException('Esse material não tem estoque. Inicie na Bica.');
+        }
+
+        return $origem;
+    }
+
+    private static function iniciarSemCorrida(int $id, int $paId, string $operador, string $origem): void
     {
         $ordem = self::exigir($id);
         if ($ordem['status'] !== 'liberado') {
             throw new InvalidArgumentException('Só dá para iniciar uma ordem que está liberada.');
         }
+        $origem = self::origem($origem, $ordem);
         if ($paId < 1) {
             throw new InvalidArgumentException('Selecione a pá carregadeira.');
         }
@@ -585,19 +600,20 @@ final class Operacoes
 
         $comando = Db::pdo()->prepare(
             "UPDATE fila_carregamentos
-             SET status = 'carregando', pa_carregadeira_id = ?, retroescavadeira_id = NULL, operador = ?, inicio_carregamento = ?
+             SET status = 'carregando', pa_carregadeira_id = ?, retroescavadeira_id = NULL, operador = ?, origem = ?, inicio_carregamento = ?
              WHERE id = ? AND status = 'liberado'"
         );
-        $comando->execute([$paId, $operador, agora_sql(), $id]);
+        $comando->execute([$paId, $operador, $origem, agora_sql(), $id]);
         self::exigirAlteracao($comando);
     }
 
-    private static function iniciarComRetroSemCorrida(int $id, int $retroId, string $operador): void
+    private static function iniciarComRetroSemCorrida(int $id, int $retroId, string $operador, string $origem): void
     {
         $ordem = self::exigir($id);
         if ($ordem['status'] !== 'liberado') {
             throw new InvalidArgumentException('Só dá para iniciar uma ordem que está liberada.');
         }
+        $origem = self::origem($origem, $ordem);
         if ((int) Db::pdo()->query('SELECT COUNT(*) FROM pas_carregadeiras WHERE ativo = 1')->fetchColumn() > 0) {
             throw new InvalidArgumentException('Há uma pá ativa. Use a pá carregadeira para carregar no pátio.');
         }
@@ -622,10 +638,10 @@ final class Operacoes
 
         $comando = Db::pdo()->prepare(
             "UPDATE fila_carregamentos
-             SET status = 'carregando', pa_carregadeira_id = NULL, retroescavadeira_id = ?, operador = ?, inicio_carregamento = ?
+             SET status = 'carregando', pa_carregadeira_id = NULL, retroescavadeira_id = ?, operador = ?, origem = ?, inicio_carregamento = ?
              WHERE id = ? AND status = 'liberado'"
         );
-        $comando->execute([$retroId, $operador, agora_sql(), $id]);
+        $comando->execute([$retroId, $operador, $origem, agora_sql(), $id]);
         self::exigirAlteracao($comando);
         // A escavadeira foi carregar no pátio: a limpeza da lavra dela termina aqui.
         Lavra::terminarLimpeza($retroId);
@@ -1708,6 +1724,7 @@ final class Operacoes
     {
         return 'SELECT f.*,
                 m.material AS material_nome,
+                m.estoque AS material_estoque,
                 (SELECT JSON_ARRAYAGG(JSON_OBJECT(\'posicao\', om.posicao, \'quantidade\', om.quantidade, \'material\', m2.material))
                    FROM ordem_materiais om JOIN materiais m2 ON m2.id = om.material_id WHERE om.ordem_id = f.id) AS outros_materiais,
                 (SELECT JSON_ARRAYAGG(JSON_OBJECT(\'posicao\', np.posicao, \'forma\', np.forma, \'valor\', np.valor))
