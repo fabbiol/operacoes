@@ -8,7 +8,7 @@ final class Db
      * Versão das mudanças que só este arquivo sabe fazer (as funções garantir*()).
      * TROQUE este valor sempre que criar ou mudar uma garantir*(): é ele que faz a atualização rodar de novo.
      */
-    private const MIGRACOES = '2026-12-atividades-lavra';
+    private const MIGRACOES = '2026-12-anexo-problemas';
 
     private static ?PDO $pdo = null;
 
@@ -126,6 +126,7 @@ final class Db
             self::garantirPagamentoPrevisto($pdo);
             self::garantirEmpenho($pdo);
             self::garantirAtividadesDaLavra($pdo);
+            self::garantirAnexoDosProblemas($pdo);
             // A planilha do estoque entra uma vez, só num estoque ainda vazio.
             Estoque::importarPlanilha($pdo);
 
@@ -619,6 +620,14 @@ final class Db
     {
         if (!in_array('empenho_arquivo', self::colunasDe($pdo, 'fila_carregamentos'), true)) {
             $pdo->exec('ALTER TABLE fila_carregamentos ADD COLUMN empenho_arquivo VARCHAR(80) NULL AFTER nf_previsto');
+        }
+    }
+
+    /** Problema da máquina com o PDF ou a foto da NF ou de uma anotação (anexo). */
+    private static function garantirAnexoDosProblemas(PDO $pdo): void
+    {
+        if (!in_array('anexo', self::colunasDe($pdo, 'maquina_problemas'), true)) {
+            $pdo->exec('ALTER TABLE maquina_problemas ADD COLUMN anexo VARCHAR(80) NULL AFTER resolucao');
         }
     }
 

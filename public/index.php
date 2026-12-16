@@ -402,12 +402,58 @@ function despachar(string $path, string $method): void
             if (Cadastro::buscar($m[1], (int) $m[2]) === null) {
                 throw new InvalidArgumentException('Máquina não encontrada.');
             }
-            Problemas::relatar($tipo, (int) $m[2], Auth::usuario(), (string) ($_POST['problema'] ?? ''), Horimetro::atual($tipo, (int) $m[2]));
-            flash_set('Problema registrado.');
+            $descricao = Problemas::texto((string) ($_POST['problema'] ?? ''));
+            // O arquivo é conferido antes: um PDF recusado não deixa o problema gravado sem ele.
+            $anexo = NotaFiscal::receberDocumento('anexo', 'anexo');
+            $id = Problemas::relatar($tipo, (int) $m[2], Auth::usuario(), $descricao, Horimetro::atual($tipo, (int) $m[2]));
+            if ($anexo !== null && !Problemas::anexar($id, $tipo, (int) $m[2], $anexo)) {
+                flash_set('Problema registrado, mas o anexo não foi guardado. Envie de novo no problema.', 'erro');
+            } else {
+                flash_set('Problema registrado.');
+            }
         } catch (InvalidArgumentException $e) {
             flash_set($e->getMessage(), 'erro');
+        } finally {
+            if (isset($anexo['tmp']) && is_file($anexo['tmp'])) {
+                @unlink($anexo['tmp']);
+            }
         }
-        redirect('/cadastros/' . $m[1] . '/' . $m[2]);
+        redirect('/cadastros/' . $m[1] . '/' . $m[2] . '#problemas');
+    }
+
+    if (preg_match('#^cadastros/(pas|retros|caminhoes)/(\d+)/problemas/(\d+)/anexo$#', $path, $m)) {
+        exigir_cadastro($m[1]);
+        $tipo = Horimetro::tipoDaChave($m[1]);
+        if ($method === 'POST') {
+            csrf_check();
+            try {
+                $anexo = NotaFiscal::receberDocumento('anexo', 'anexo');
+                if ($anexo === null) {
+                    throw new InvalidArgumentException('Escolha o PDF ou a foto para anexar.');
+                }
+                if (Problemas::buscar((int) $m[3], $tipo, (int) $m[2]) === null) {
+                    throw new InvalidArgumentException('Problema não encontrado.');
+                }
+                if (!Problemas::anexar((int) $m[3], $tipo, (int) $m[2], $anexo)) {
+                    throw new InvalidArgumentException('O anexo não foi guardado. Tente de novo.');
+                }
+                flash_set('Anexo guardado no problema.');
+            } catch (InvalidArgumentException $e) {
+                flash_set($e->getMessage(), 'erro');
+            } finally {
+                if (isset($anexo['tmp']) && is_file($anexo['tmp'])) {
+                    @unlink($anexo['tmp']);
+                }
+            }
+            redirect('/cadastros/' . $m[1] . '/' . $m[2] . '#problemas');
+        }
+        $problema = Problemas::buscar((int) $m[3], $tipo, (int) $m[2]);
+        $arquivo = $problema === null ? null : NotaFiscal::arquivoGuardado('problemas', (string) ($problema['anexo'] ?? ''), (int) $problema['id']);
+        if ($arquivo === null) {
+            http_response_code(404);
+            exit;
+        }
+        NotaFiscal::servirDocumento($arquivo, 'problema-' . $m[3] . '.pdf');
     }
 
     if (preg_match('#^cadastros/(pas|retros|caminhoes)/(\d+)/problemas/(\d+)/resolver$#', $path, $m) && $method === 'POST') {
@@ -788,16 +834,7 @@ function despachar(string $path, string $method): void
             http_response_code(404);
             exit;
         }
-        if ($arquivo['tipo'] !== 'application/pdf') {
-            Fotos::servir($arquivo['caminho'], $arquivo['tipo'], Fotos::LADO_DOCUMENTO);
-        }
-        session_write_close();
-        header('Content-Type: application/pdf');
-        header('Content-Disposition: inline; filename="empenho-' . $m[1] . '.pdf"');
-        header('Content-Length: ' . (string) filesize($arquivo['caminho']));
-        header('Cache-Control: private, no-store');
-        readfile($arquivo['caminho']);
-        exit;
+        NotaFiscal::servirDocumento($arquivo, 'empenho-' . $m[1] . '.pdf');
     }
 
     if (preg_match('#^ordens/(\d+)/nota$#', $path, $m)) {

@@ -289,6 +289,7 @@ CREATE TABLE IF NOT EXISTS maquina_problemas (
     resolvido_em DATETIME NULL,
     resolvido_por VARCHAR(40) NULL,
     resolucao VARCHAR(500) NULL,
+    anexo VARCHAR(80) NULL,
     PRIMARY KEY (id),
     KEY idx_problema_maquina (tipo, maquina_id, resolvido_em),
     KEY idx_problema_aberto (resolvido_em, relatado_em)

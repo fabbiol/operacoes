@@ -28,8 +28,8 @@ final class Problemas
         return $texto;
     }
 
-    /** Grava o problema. Quem chama confere o texto antes com texto(). */
-    public static function relatar(string $tipo, int $maquinaId, string $usuario, string $descricao, ?float $horimetro): void
+    /** Grava o problema e devolve o id. Quem chama confere o texto antes com texto(). */
+    public static function relatar(string $tipo, int $maquinaId, string $usuario, string $descricao, ?float $horimetro): int
     {
         Db::pdo()->prepare(
             'INSERT INTO maquina_problemas (tipo, maquina_id, usuario, descricao, horimetro, relatado_em)
@@ -43,6 +43,35 @@ final class Problemas
             agora_sql(),
         ]);
         self::$abertos = null;
+
+        return (int) Db::pdo()->lastInsertId();
+    }
+
+    /** O problema desta máquina, aberto ou resolvido; null se não é dela. */
+    public static function buscar(int $id, string $tipo, int $maquinaId): ?array
+    {
+        $busca = Db::pdo()->prepare('SELECT * FROM maquina_problemas WHERE id = ? AND tipo = ? AND maquina_id = ?');
+        $busca->execute([$id, $tipo, $maquinaId]);
+
+        return $busca->fetch() ?: null;
+    }
+
+    /**
+     * Guarda o PDF ou a foto (NF, anotação...) do problema em storage/problemas (troca o anterior).
+     *
+     * @param array{tmp: string, ext: string} $recebido de NotaFiscal::receberDocumento()
+     */
+    public static function anexar(int $id, string $tipo, int $maquinaId, array $recebido): bool
+    {
+        $relativo = NotaFiscal::guardarDocumento('problemas', $id, $recebido);
+        if ($relativo === null) {
+            return false;
+        }
+        Db::pdo()->prepare('UPDATE maquina_problemas SET anexo = ? WHERE id = ? AND tipo = ? AND maquina_id = ?')
+            ->execute([$relativo, $id, $tipo, $maquinaId]);
+        self::$abertos = null;
+
+        return true;
     }
 
     public static function resolver(int $id, string $tipo, int $maquinaId, string $usuario, string $resolucao): void

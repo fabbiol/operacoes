@@ -98,14 +98,32 @@ T.executar(async () => {
   ok(/Maria · entrou 100,0 h · saiu 108,0 h .* avisou problema/.test(ficha) && /Pedro · entrou 108,0 h · saiu 110,0 h .* entregou tudo certo/.test(ficha), 'turnos mostram tudo certo / avisou problema');
   await adm.click('li.problema-aberto summary:has-text("Marcar resolvido")');
   await adm.fill('li.problema-aberto input[name=resolucao]', 'Trocado o compressor do ar');
-  await enviar(adm, 'li.problema-aberto button[type=submit]');
+  await enviar(adm, 'li.problema-aberto form[action$="/resolver"] button');
   const resolvida = await txt(adm);
   ok(/Problema marcado como resolvido/.test(resolvida) && /Nenhum problema aberto nesta máquina/.test(resolvida) && /resolvido por Fabio .*: Trocado o compressor do ar/.test(resolvida), 'resolvido vai para a lista de resolvidos');
   ok(sql("SELECT CONCAT(resolvido_por,'|',resolucao) FROM maquina_problemas WHERE tipo='pa'") === 'Fabio|Trocado o compressor do ar', 'resolução gravada');
   await adm.click('summary:has-text("Registrar problema")');
   await adm.fill('#problemas textarea[name=problema]', 'Farol dianteiro queimado');
+  await adm.setInputFiles('#problemas form[action$="/problemas"] input[name=anexo]', { name: 'nf-farol.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });
   await enviar(adm, '#problemas form[action$="/problemas"] button');
-  ok(sql("SELECT CONCAT(usuario,'|',descricao) FROM maquina_problemas WHERE tipo='pa' AND resolvido_em IS NULL") === 'Fabio|Farol dianteiro queimado', 'administrativo registra problema na ficha');
+  const farol = sql("SELECT id FROM maquina_problemas WHERE descricao='Farol dianteiro queimado'");
+  ok(sql("SELECT CONCAT(usuario,'|',descricao,'|',anexo) FROM maquina_problemas WHERE tipo='pa' AND resolvido_em IS NULL") === `Fabio|Farol dianteiro queimado|problemas/${farol}.pdf`, 'administrativo registra problema na ficha, com o PDF anexado');
+  ok(/Ver o anexo/.test(await txt(adm)), 'a ficha mostra "Ver o anexo"');
+  const pdf = await adm.request.get(BASE + '/cadastros/pas/1/problemas/' + farol + '/anexo');
+  ok(pdf.status() === 200 && pdf.headers()['content-type'] === 'application/pdf', 'o anexo abre');
+  ok((await adm.request.get(BASE + '/cadastros/caminhoes/1/problemas/' + farol + '/anexo')).status() === 404, 'o anexo não abre pela ficha de outra máquina');
+  // Trocar o anexo por uma foto; arquivo que não é PDF nem foto é recusado.
+  await adm.click('li.problema-aberto summary:has-text("Trocar o anexo")');
+  await adm.setInputFiles('li.problema-aberto form[action$="/anexo"] input[name=anexo]', { name: 'texto.txt', mimeType: 'text/plain', buffer: Buffer.from('nada') });
+  await enviar(adm, 'li.problema-aberto form[action$="/anexo"] button');
+  ok(/O anexo precisa ser PDF ou foto/.test(await txt(adm)) && sql(`SELECT anexo FROM maquina_problemas WHERE id=${farol}`) === `problemas/${farol}.pdf`, 'arquivo que não é PDF nem foto: recusado, o anexo antigo fica');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await adm.click('li.problema-aberto summary:has-text("Trocar o anexo")');
+  await adm.setInputFiles('li.problema-aberto form[action$="/anexo"] input[name=anexo]', { name: 'anotacao.png', mimeType: 'image/png', buffer: png });
+  await enviar(adm, 'li.problema-aberto form[action$="/anexo"] button');
+  ok(/Anexo guardado no problema/.test(await txt(adm)) && /^problemas\/\d+\.(jpg|png|webp)$/.test(sql(`SELECT anexo FROM maquina_problemas WHERE id=${farol}`)), 'troca o PDF por uma foto', sql(`SELECT anexo FROM maquina_problemas WHERE id=${farol}`));
+  const foto = await adm.request.get(BASE + '/cadastros/pas/1/problemas/' + farol + '/anexo');
+  ok(foto.status() === 200 && /^image\//.test(foto.headers()['content-type']), 'a foto abre', foto.headers()['content-type']);
   // Liberar a máquina que ficou com o Joao, com problema.
   await adm.goto(BASE + '/cadastros/caminhoes/1');
   await adm.click('summary:has-text("Liberar máquina")');
@@ -141,6 +159,8 @@ T.executar(async () => {
     return r.type === 'opaqueredirect' ? 'redireciona' : String(r.status);
   });
   ok(st === '403' && sql('SELECT COUNT(*) FROM maquina_problemas') === antes, 'motorista não registra problema pela ficha do administrativo (acesso recusado)', st);
+  const anexoAna = await joao2.request.get(BASE + '/cadastros/pas/1/problemas/' + farol + '/anexo', { maxRedirects: 0 });
+  ok(anexoAna.status() !== 200, 'motorista não abre o anexo', String(anexoAna.status()));
 
   T.resumo();
 });
