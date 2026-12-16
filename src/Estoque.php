@@ -84,8 +84,8 @@ final class Estoque
         return $saidas;
     }
 
-    /** Quantos XMLs dá para ler de uma vez (o servidor aceita até 100 arquivos por envio). */
-    public const NOTAS_POR_VEZ = 100;
+    /** Quantos XMLs dá para ler de uma vez (o servidor aceita até 300 arquivos por envio). */
+    public const NOTAS_POR_VEZ = 300;
 
     /**
      * Lê os XMLs das notas de fora do sistema (campo xmls[] do formulário) e monta a lista para conferir.
