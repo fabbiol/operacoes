@@ -144,6 +144,12 @@ T.executar(async () => {
   // Desfazer devolve à pilha.
   await enviar(adm, '#notas form[action$="/apagar"] button');
   ok(/Baixa da nota desfeita/.test(await txt(adm)) && /2\.112,00 m³/.test(await txt(adm)) && sql('SELECT COUNT(*) FROM estoque_saidas') === '0', 'desfazer devolve o material à pilha');
+  // 146 XMLs de uma vez, com a mesma nota repetida: chegam todos e só um baixa.
+  const xml = require('fs').readFileSync(path.join(T.NOTAS, 'nota1.xml'));
+  await adm.setInputFiles('#notas input[name="xmls[]"]', Array.from({ length: 146 }, (_, i) => ({ name: `nota-${i + 1}.xml`, mimeType: 'text/xml', buffer: xml })));
+  await enviar(adm, '#notas form[action$="/estoque/notas"] button[type=submit]');
+  ok(await adm.locator('#notas tbody tr').count() === 146 && /Baixar 1 nota do estoque/.test(await txt(adm)) && (await txt(adm)).split('nota repetida nesta lista').length - 1 === 145, '146 XMLs de uma vez: todos lidos, a repetida não baixa duas vezes');
+  await enviar(adm, '#notas form[action$="/cancelar"] button');
   // Material sem estoque: só "Iniciar carregamento"; forçar Estoque é recusado.
   sql('UPDATE materiais SET estoque=0 WHERE id=1');
   const semEstoque = await novaOrdem('9003');

@@ -98,7 +98,8 @@ export APP_USUARIOS='Fabio:senha-forte-123:admin,Joao:joao1234:motorista,Maria:m
 export APP_ADMIN=Fabio APP_DEBUG=1 APP_TZ=America/Cuiaba
 export DB_HOST='$DB_HOST' DB_PORT='$DB_PORTA' DB_NAME='$AMB_DB' DB_USER='$DB_USUARIO' DB_PASSWORD='$DB_SENHA'
 export PHP_CLI_SERVER_WORKERS=4
-exec php -S "127.0.0.1:\$1" -t public public/router.php
+# Os mesmos limites de envio da produção (docker/php.ini): até 300 XMLs de notas de uma vez.
+exec php -d max_file_uploads=300 -d post_max_size=32M -S "127.0.0.1:\$1" -t public public/router.php
 EOS
     _tent=0
     while [ "$_tent" -lt 5 ]; do
