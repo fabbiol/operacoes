@@ -48,7 +48,11 @@ isso, as notas pagas por Pix ou TED/DOC precisam chegar sozinhas ao Fin Pro, num
   - `valor`: valor da nota com ponto decimal, ex. `1234.56` (pode vir vazio quando a nota está sem valor);
   - `material`: nome do material;
   - `emitida_em`: `AAAA-MM-DD` ou `AAAA-MM-DD HH:MM:SS`;
-  - `forma`: `pix` ou `transferencia`;
+  - `forma`: `pix` ou `transferencia`; depois também `dinheiro` (venda no caixa) e `prazo` (dezembro de 2026: entra no
+    fechamento do cliente, na aba Empresas do Fin Pro, uma linha por NF; reenvio atualiza a linha enquanto nada foi
+    recebido; NF já lançada pelo bot ou à mão fica como está);
+  - `quantidade` e `unidade` (`t`, `m3` ou `un`): da nota a prazo, para o fechamento; `quantidade` vazia na carga de
+    mais de um material;
   - `chave`: chave de acesso de 44 dígitos (pode vir vazia);
   - `documento`: CNPJ (14) ou CPF (11) do cliente, só dígitos, com os dígitos verificadores conferidos (opcional; vazio
     quando a ordem não tem);

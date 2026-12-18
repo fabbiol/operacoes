@@ -1,5 +1,17 @@
 # O que mudou
 
+## Dezembro de 2026: nota a prazo vai para a aba Empresas do Fin Pro
+
+- A nota paga **A prazo** (ou a parte a prazo de uma nota paga em mais de uma forma) vai sozinha para o Fin Pro e entra no fechamento do cliente, na aba **Empresas**, com o material, a quantidade, o valor, a NF, o pedido e o PDF.
+- Cliente que ainda não está cadastrado em Empresas é cadastrado sozinho (com o CNPJ, se a ordem tiver).
+- A mesma NF não entra duas vezes. Nota corrigida na Operações atualiza a linha enquanto nada foi recebido. Nota já lançada pelo bot ou à mão, ou com algum recebimento, fica como está.
+- As notas a prazo lançadas **antes** desta versão não vão sozinhas. Se quiser alguma no fechamento, use **Reenviar ao Fin Pro** na ficha.
+
+### Ao publicar esta versão
+1. Primeiro toque em **Implantar** no Fin Pro ("fin"). Sem ele, o Fin Pro recusa a nota a prazo e a ficha mostra "Esperando envio ao Fin Pro" até ele ser implantado.
+2. Depois toque em **Implantar** na Operações ("operacoes"). Pode ser com o turno rodando. O banco não muda, e os tablets não precisam de app novo.
+3. Pode parar de mandar as notas a prazo para o bot do Telegram. Ele continua servindo para cheques e comprovantes.
+
 ## Dezembro de 2026: baixar do estoque as notas de fora do sistema (XML)
 
 - Na tela do **Estoque**, o administrativo escolhe os XMLs de várias notas de uma vez (até 300), confere a lista e confirma: o material com estoque de cada nota sai da pilha, na data da emissão.
