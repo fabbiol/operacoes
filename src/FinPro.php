@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 /**
  * Manda ao Fin Pro (outro sistema do dono) as notas pagas por Pix ou Transferência, para conferir no extrato do banco,
- * e as pagas em dinheiro, que lá viram uma venda no caixa.
+ * as pagas em dinheiro, que lá viram uma venda no caixa, e as a prazo, que entram no fechamento do cliente (aba Empresas).
  * Contrato: docs/superpowers/specs/2026-10-23-integracao-finpro-design.md. Cada ordem tem um registro em finpro_envios;
  * o envio é tentado na hora e, se falhar, de novo nas consultas que o Monitor e o Painel fazem sozinhos.
  */
 final class FinPro
 {
-    private const FORMAS = ['pix', 'transferencia', 'dinheiro'];
+    private const FORMAS = ['pix', 'transferencia', 'dinheiro', 'prazo'];
 
     public static function configurado(): bool
     {
@@ -19,7 +19,7 @@ final class FinPro
 
     /**
      * Vai para o Fin Pro: a ordem principal (não as viagens seguintes do fracionado), não cancelada, paga por Pix,
-     * Transferência ou dinheiro, ou com alguma parte numa dessas formas (nota paga em mais de uma forma).
+     * Transferência, dinheiro ou a prazo, ou com alguma parte numa dessas formas (nota paga em mais de uma forma).
      */
     public static function elegivel(array $ordem): bool
     {
@@ -30,7 +30,7 @@ final class FinPro
             && self::formaDoFinPro($ordem) !== null;
     }
 
-    /** A forma que o Fin Pro espera (pix, transferencia ou dinheiro): a da nota, ou a primeira parte numa delas. */
+    /** A forma que o Fin Pro espera (pix, transferencia, dinheiro ou prazo): a da nota, ou a primeira parte numa delas. */
     private static function formaDoFinPro(array $ordem): ?string
     {
         $formas = array_merge([(string) ($ordem['nf_pagamento'] ?? '')], array_column(pagamentos_da_nota($ordem), 'forma'));
@@ -133,7 +133,7 @@ final class FinPro
         if ($ordem === null || !self::elegivel($ordem)) {
             // Cancelada ou com outra forma antes de sair: não tenta mais.
             $pdo->prepare("UPDATE finpro_envios SET situacao = 'erro', ultimo_erro = ? WHERE ordem_id = ? AND situacao = 'pendente'")
-                ->execute(['a nota foi cancelada ou não é mais Pix nem Transferência.', $ordemId]);
+                ->execute(['a nota foi cancelada ou mudou para uma forma que não vai ao Fin Pro.', $ordemId]);
 
             return false;
         }
@@ -188,6 +188,9 @@ final class FinPro
             'empresa' => (string) $ordem['cliente'],
             'valor' => $ordem['nf_valor'] === null ? '' : (string) $ordem['nf_valor'],
             'material' => self::material($ordem),
+            // Para o fechamento da nota a prazo; vazia na carga de mais de um material (o Fin Pro não tem o valor de cada um).
+            'quantidade' => outros_materiais($ordem, true) === [] ? (string) $ordem['quantidade_autorizada'] : '',
+            'unidade' => (string) $ordem['unidade'],
             // O mesmo dia em que a nota conta no vendido (Operacoes::vendas).
             'emitida_em' => (string) ($ordem['nf_emitida_em'] ?: ($ordem['nf_emitida_data'] ?: substr((string) $ordem['data'], 0, 10))),
             'forma' => (string) self::formaDoFinPro($ordem),

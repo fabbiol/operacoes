@@ -1,7 +1,7 @@
 // Integração com o Fin Pro: as notas Pix e Transferência vão sozinhas para um servidor falso que responde como o Fin Pro
 // (contrato em docs/superpowers/specs/2026-10-23-integracao-finpro-design.md). Envio na hora com o PDF lido, Cartão
 // não vai, falha e nova tentativa pela consulta do Monitor, Reenviar, a forma corrigida na ficha, o CNPJ/CPF do cliente
-// e a nota em Dinheiro (vira venda no caixa do Fin Pro).
+// a nota em Dinheiro (vira venda no caixa do Fin Pro) e a nota A prazo (entra no fechamento da aba Empresas).
 const T = require('../lib/teste');
 const http = require('http');
 const fs = require('fs');
@@ -157,6 +157,13 @@ T.executar(async () => {
   const id10 = await lancarAMao(p, '9110', 'dinheiro');
   ok(recebidos.length === 8 && ultimo().origem_id === id10 && ultimo().forma === 'dinheiro' && ultimo().valor === '1000.00', 'nota em Dinheiro vai com forma=dinheiro e o valor', JSON.stringify(ultimo()));
   ok(/Enviada ao Fin Pro em/.test(await txt(p)), 'a ficha da nota em Dinheiro mostra que foi enviada');
+
+  // 11. A prazo vai, com a quantidade e a unidade: no Fin Pro entra no fechamento do cliente (aba Empresas).
+  const id11 = await lancarAMao(p, '9111', 'prazo');
+  const c11 = ultimo();
+  ok(recebidos.length === 9 && c11.origem_id === id11 && c11.forma === 'prazo' && c11.valor === '1000.00', 'nota A prazo vai com forma=prazo e o valor', JSON.stringify(c11));
+  ok(Number(c11.quantidade) === 10 && c11.unidade === sql(`SELECT unidade FROM fila_carregamentos WHERE id=${id11}`), 'vai com a quantidade e a unidade da nota', c11.quantidade + ' ' + c11.unidade);
+  ok(/Enviada ao Fin Pro em/.test(await txt(p)), 'a ficha da nota A prazo mostra que foi enviada');
 
   falso.close();
   await espera(10);
